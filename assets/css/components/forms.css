@@ -31,3 +31,32 @@
 .wpcf7 .form-grid > * { min-inline-size: 0; margin-block: 0; }
 .wpcf7 .form-grid .form-full-width { grid-column: 1 / -1; }
 .wpcf7 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+/* Compact WPForms registration UI. No changes to fields or submission handlers. */
+.wpforms-container.wpforms-container-full {
+  width:100%; max-width:720px; margin:24px auto 36px; padding:clamp(16px,3vw,28px);
+  box-sizing:border-box; border:1px solid var(--line,#e2e8ec); border-radius:14px;
+  background:var(--card,#fff);
+}
+.wpforms-container.wpforms-container-full .wpforms-form { width:100%; max-width:none; margin:0; }
+.wpforms-container.wpforms-container-full .wpforms-field { padding:8px 0; clear:both; min-width:0; }
+.wpforms-container.wpforms-container-full .wpforms-field-label { font-size:.88rem; font-weight:600; line-height:1.5; margin:0 0 6px; }
+.wpforms-container.wpforms-container-full .wpforms-field-sublabel { font-size:.75rem; margin:4px 0 0; color:var(--muted,#52616c); }
+.wpforms-container.wpforms-container-full .wpforms-field-row { display:flex!important; flex-wrap:wrap; align-items:flex-start; gap:12px; width:100%; max-width:none!important; margin:0!important; }
+.wpforms-container.wpforms-container-full .wpforms-field-row:before,
+.wpforms-container.wpforms-container-full .wpforms-field-row:after { display:none!important; }
+.wpforms-container.wpforms-container-full .wpforms-field-row > .wpforms-field-row-block { float:none!important; clear:none!important; flex:1 1 0; min-width:0; width:auto!important; max-width:none!important; margin:0!important; padding:0!important; }
+.wpforms-container.wpforms-container-full .wpforms-field :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=file]),select,textarea) {
+  display:block; box-sizing:border-box; width:100%!important; max-width:none!important; min-width:0;
+  min-height:44px; height:auto; padding:10px 12px; border:1px solid #d5e0e5; border-radius:8px; font-size:16px; line-height:1.4; background:#fff; color:var(--ink,#16232c);
+}
+.wpforms-container.wpforms-container-full .wpforms-field textarea { min-height:100px; resize:vertical; }
+.wpforms-container.wpforms-container-full .wpforms-field :is(input,select,textarea):focus-visible { outline:2px solid var(--primary,#358c9d); outline-offset:2px; }
+.wpforms-container.wpforms-container-full .wpforms-submit-container { padding-top:14px; margin-top:4px; }
+.wpforms-container.wpforms-container-full button.wpforms-submit { background:var(--primary-dark,#256d7a); color:#fff; border:0; border-radius:8px; padding:12px 24px; min-height:44px; font-weight:600; font-size:.9rem; }
+.wpforms-container.wpforms-container-full .wpforms-field :is(input[type=checkbox],input[type=radio]) { width:18px; height:18px; min-height:0; margin:0 8px 0 0; }
+.wpforms-container.wpforms-container-full .wpforms-field li { margin-block:6px; }
+@media(max-width:480px) {
+ .wpforms-container.wpforms-container-full .wpforms-field-row > .wpforms-field-row-block { flex-basis:100%; }
+ .wpforms-container.wpforms-container-full button.wpforms-submit { width:100%; }
+}

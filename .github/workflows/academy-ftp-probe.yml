@@ -18,24 +18,47 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           python3 - <<'PY'
-          import ftplib, os, ssl
+          import ftplib, os, ssl, posixpath
           ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=20)
+          def entries():
+              return {posixpath.basename(x.rstrip('/')) for x in ftp.nlst()}
           try:
               ftp.connect(os.environ['FTP_SERVER'], 21)
               ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
               ftp.prot_p()
-              root = ftp.pwd()
-              files = {x.rsplit('/', 1)[-1] for x in ftp.nlst()}
-              if not {'style.css', 'functions.php'} <= files:
-                  raise RuntimeError('Initial FTP directory is not the confirmed theme directory.')
-              ftp.cwd('..')
-              ftp.cwd('..')
-              entries = {x.rsplit('/', 1)[-1] for x in ftp.nlst()}
-              if not {'themes', 'plugins'} <= entries or ftp.pwd() == root:
-                  raise RuntimeError('Could not confirm wp-content layout within FTP permissions.')
-              ftp.cwd('plugins')
-              ftp.nlst()
-              print('WordPress plugins directory is readable with existing deployment credentials. No files written.')
+              print('FTPS login succeeded.')
+              seen = set()
+              for level in range(5):
+                  current = ftp.pwd()
+                  if current in seen:
+                      print('FTP account reached its accessible root.')
+                      break
+                  seen.add(current)
+                  names = entries()
+                  print(f'Level {level}: theme files={bool({"style.css", "functions.php"} <= names)}, wp-content={"wp-content" in names}, themes={"themes" in names}, plugins={"plugins" in names}')
+                  if {'themes','plugins'} <= names:
+                      ftp.cwd('plugins')
+                      ftp.nlst()
+                      print('Confirmed readable WordPress plugin directory at an accessible ancestor.')
+                      break
+                  if 'wp-content' in names:
+                      ftp.cwd('wp-content')
+                      nested = entries()
+                      if {'themes','plugins'} <= nested:
+                          ftp.cwd('plugins')
+                          ftp.nlst()
+                          print('Confirmed readable WordPress plugin directory under wp-content.')
+                          break
+                      ftp.cwd('..')
+                  try:
+                      ftp.cwd('..')
+                  except ftplib.error_perm:
+                      print('FTP account cannot access the parent directory.')
+                      raise SystemExit(1)
+              else:
+                  raise SystemExit(1)
+              if not {'themes','plugins'} <= names and not ('wp-content' in names and 'nested' in locals() and {'themes','plugins'} <= nested):
+                  raise SystemExit(1)
           except Exception as exc:
               print('Plugin directory probe failed:', type(exc).__name__)
               raise SystemExit(1)

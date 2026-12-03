@@ -2163,3 +2163,64 @@ CSS;
     wp_add_inline_style('yea-responsive', $css);
 }
 add_action('wp_enqueue_scripts', 'yea_enqueue_academy_directory_styles', 40);
+
+
+/* Academy: contain the shortcode canvas independently of Gutenberg alignment rules. */
+function yea_academy_ui_polish() {
+    $css = <<<'CSS'
+.site-header { background:rgba(246,251,252,.88); -webkit-backdrop-filter:blur(26px) saturate(155%); backdrop-filter:blur(26px) saturate(155%); border-bottom:1px solid rgba(37,109,122,.14); box-shadow:0 4px 20px rgba(20,55,65,.05),inset 0 1px 0 rgba(255,255,255,.8); }
+.site-header.scrolled { background:rgba(246,251,252,.92); box-shadow:0 6px 24px rgba(20,55,65,.09); }
+.site-header .yea-sector-mainlink { color:#172c35; font-weight:650; }
+.site-header .yea-sector-nav .yea-academy-cta { color:#fff; background:#176777; }
+.site-header .yea-sector-nav .yea-academy-cta:hover { color:#fff; background:#125462; }
+.site-header .yea-sector-toggle,.site-header .yea-sector-mobile { color:#17343e; }
+@media(min-width:1025px){
+ .site-header .yea-sector-main { gap:clamp(8px,1.2vw,18px); }
+ .site-header .yea-sector-topline { border-radius:999px; padding-inline:8px; }
+ .site-header .yea-sector-topline:hover { background:rgba(37,109,122,.07); }
+}
+body.yac-academy-page .editorial-hero,body.page-id-4639 .editorial-hero { padding-block:clamp(24px,3vw,44px); margin-bottom:24px; }
+body.yac-academy-page .editorial-header .wp-block-post-title,body.page-id-4639 .editorial-header .wp-block-post-title { font-size:clamp(2rem,3.7vw,3.4rem);margin-block:12px 0; }
+body.yac-academy-page .editorial-content,body.page-id-4639 .editorial-content { width:100%;min-width:0; }
+body.yac-academy-page .editorial-content > p:first-child,body.page-id-4639 .editorial-content > p:first-child { font-size:.95rem;line-height:1.6;text-align:center;margin:0 auto 24px; }
+body .yac-portal { box-sizing:border-box; width:min(100%,1160px);max-width:1160px!important;margin:24px auto 64px!important;padding-inline:clamp(16px,3vw,32px);min-width:0; text-align:left; }
+body .yac-portal *,body .yac-portal *::before,body .yac-portal *::after { box-sizing:border-box; }
+body .yac-portal h2 { font-size:clamp(1.8rem,3.5vw,2.75rem);line-height:1.12;margin:8px 0 12px;text-align:left;overflow-wrap:anywhere; }
+body .yac-portal .yac-kicker { color:#176777;font-weight:700; }
+body .yac-portal .yac-catalogue-head { align-items:flex-start;gap:24px;padding:24px 28px;background:#f1f7f8;border:1px solid #dce8eb;border-radius:16px;margin-bottom:24px; }
+body .yac-portal .yac-catalogue-head p { margin:0;max-width:65ch; }
+body .yac-portal .yac-filters { gap:8px;margin-block:0 22px; }
+body .yac-portal .yac-course-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px; }
+body .yac-portal .yac-card { border-radius:16px;box-shadow:0 4px 16px rgba(24,49,59,.055);transition:box-shadow .18s ease,border-color .18s ease; }
+body .yac-portal .yac-card:hover { border-color:#a9c9d0;box-shadow:0 8px 24px rgba(24,49,59,.09); }
+body .yac-portal .yac-card-body { padding:18px 20px;gap:8px; }
+body .yac-portal .yac-card h3 { font-family:Montserrat,system-ui,sans-serif;font-weight:700;font-size:1.12rem;line-height:1.4; }
+body .yac-portal .yac-card p { font-size:.84rem;line-height:1.65; }
+body .yac-portal .yac-detail-hero { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);align-items:center;gap:24px;background:#f1f7f8;border:1px solid #dce8eb;border-radius:18px;padding:clamp(20px,4vw,36px); }
+body .yac-portal .yac-detail-hero > div { min-width:0; }
+body .yac-portal .yac-detail-hero > img { width:100%;height:auto;max-height:320px;object-fit:cover;border-radius:12px; }
+body .yac-portal .yac-detail-hero:not(:has(> img)) { grid-template-columns:minmax(0,1fr); }
+body .yac-portal .yac-detail-hero .yac-button { margin:8px 6px 0 0; }
+body .yac-portal .yac-detail-text { padding:24px 0;max-width:78ch;line-height:1.8; }
+body .yac-portal > p:first-child { font-size:.85rem;margin:0 0 16px; }
+body .yac-portal .yac-registration { width:100%;max-width:820px;margin:0 auto; }
+body .yac-portal .yac-registration > h2 { margin-bottom:20px; }
+body .yac-portal .yac-button { min-height:44px; padding:11px 20px; border-radius:10px; background:#176777; }
+body .yac-portal .yac-secondary { background:#fff;color:#176777!important;border:1px solid #c9dce1; }
+body .yac-portal .yac-button:hover { background:#125462; }
+body .yac-portal .yac-secondary:hover { background:#edf6f7; }
+body .yac-portal :is(input,select,textarea) { max-width:100%; }
+body .yac-portal :is(a,button,input,select,textarea):focus-visible { outline:3px solid #358c9d;outline-offset:3px; }
+@media(max-width:700px){
+ body .yac-portal { padding-inline:12px;margin-block:16px 40px!important; }
+ body .yac-portal .yac-catalogue-head { flex-direction:column;padding:20px; }
+ body .yac-portal .yac-detail-hero { grid-template-columns:minmax(0,1fr);padding:20px; }
+ body .yac-portal .yac-cta-actions { flex-wrap:wrap; }
+ body .yac-portal .yac-registration { padding-inline:0; }
+}
+@media(prefers-reduced-motion:reduce){body .yac-portal .yac-card{transition:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .site-header,.site-header.scrolled { background:#f6fbfc; } }
+CSS;
+    wp_add_inline_style('yea-responsive', $css);
+}
+add_action('wp_enqueue_scripts', 'yea_academy_ui_polish', 120);

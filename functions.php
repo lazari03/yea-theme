@@ -1842,17 +1842,46 @@ CSS;
                 if (restore) mobile.focus();
             }
             mobile.addEventListener('click',function(){setMobile(!nav.classList.contains('is-open'),false);});
+            const hoverViewport = window.matchMedia('(min-width: 1025px) and (any-hover: hover) and (any-pointer: fine)');
+            let hoverTimer = null;
+            function cancelHoverClose() {
+                window.clearTimeout(hoverTimer);
+                hoverTimer = null;
+            }
+            function openPanel(toggle) {
+                cancelHoverClose();
+                if (openToggle === toggle) return;
+                closePanel(false);
+                document.getElementById(toggle.getAttribute('aria-controls')).hidden = false;
+                toggle.setAttribute('aria-expanded','true');
+                openToggle = toggle;
+            }
+            function scheduleHoverClose() {
+                cancelHoverClose();
+                hoverTimer = window.setTimeout(function() {
+                    if (openToggle && !openToggle.closest('.yea-sector-top').contains(document.activeElement)) closePanel(false);
+                }, 240);
+            }
             toggles.forEach(function(toggle) {
+                const item = toggle.closest('.yea-sector-top');
+                item.addEventListener('pointerenter',function(e) {
+                    if (hoverViewport.matches && e.pointerType === 'mouse') openPanel(toggle);
+                });
+                item.addEventListener('pointerleave',function(e) {
+                    if (hoverViewport.matches && e.pointerType === 'mouse' && openToggle === toggle) scheduleHoverClose();
+                });
                 toggle.addEventListener('click',function(){
-                    const wasOpen = openToggle === toggle;
-                    closePanel(false);
-                    if (!wasOpen) {
-                        document.getElementById(toggle.getAttribute('aria-controls')).hidden = false;
-                        toggle.setAttribute('aria-expanded','true');
-                        openToggle = toggle;
-                    }
+                    cancelHoverClose();
+                    if (openToggle === toggle) closePanel(false);
+                    else openPanel(toggle);
                 });
             });
+            nav.querySelectorAll('.yea-sector-top:not(.has-sectors)').forEach(function(item) {
+                item.addEventListener('pointerenter',function(e) {
+                    if (hoverViewport.matches && e.pointerType === 'mouse') scheduleHoverClose();
+                });
+            });
+            hoverViewport.addEventListener('change',function(){cancelHoverClose(); closePanel(false);});
             document.addEventListener('pointerdown',function(e){
                 if (!nav.contains(e.target)) { closePanel(false); if (viewport.matches) setMobile(false,false); }
             });

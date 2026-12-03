@@ -2234,3 +2234,66 @@ body .yac-card > .yac-poster > img { position:absolute; inset:0; display:block; 
 body .yac-card > .yac-poster > .yac-poster-fallback { position:absolute; inset:0; width:100%; height:100%; margin:0!important; box-sizing:border-box; }
 ');
 }, 130);
+
+
+/* Activity promotions: use the Academy catalogue, never duplicate courses. */
+function yea_promotion_eligible($id) {
+    $p = get_post($id);
+    if (!$p || !in_array($p->post_type, array('post','page'), true)) return false;
+    if ($p->post_type === 'post') return true;
+    if ((int)$id === (int)get_option('page_on_front') || (int)$id === (int)get_option('page_for_posts')) return false;
+    foreach (array_merge(array($id), get_post_ancestors($id)) as $ancestor) {
+        $slug = get_post_field('post_name', $ancestor);
+        if (preg_match('/^(about|rreth|contact|kontakt|home|kreu|team|partners|partneret|privacy|terms|legal|academy|login|register|dashboard|account|donate|donation|yea-certificate-validator)(-|$)/i', $slug)) return false;
+    }
+    return true;
+}
+add_action('add_meta_boxes', function() {
+    foreach (array('post','page') as $type) {
+        add_meta_box('yea-activity-promotion', __('Activity promotion','yea-theme'), 'yea_promotion_editor', $type, 'normal', 'default');
+    }
+});
+function yea_promotion_editor($post) {
+    if (!yea_promotion_eligible($post->ID)) { echo '<p>Promotions are excluded on this core page.</p>'; return; }
+    wp_nonce_field('yea_promotion_save','yea_promotion_nonce');
+    $selected = (array)get_post_meta($post->ID,'_yea_promotion_courses',true);
+    $placement = get_post_meta($post->ID,'_yea_promotion_placement',true) ?: 'end';
+    $courses = get_posts(array('post_type'=>'yea_course','post_status'=>'publish','numberposts'=>-1,'orderby'=>'title','order'=>'ASC'));
+    echo '<p><label for="yea-promotion-courses">Select activities from YEA! Academy</label></p><select id="yea-promotion-courses" name="yea_promotion_courses[]" multiple size="8" style="width:100%">';
+    foreach ($courses as $course) printf('<option value="%d" %s>%s</option>', $course->ID, selected(in_array((string)$course->ID,array_map('strval',$selected),true),true,false), esc_html(get_the_title($course)));
+    echo '</select><p>Leave empty to disable. Hold Ctrl or Command to select multiple.</p><label for="yea-promotion-placement">Placement </label><select id="yea-promotion-placement" name="yea_promotion_placement">';
+    foreach (array('start'=>'Before content','intro'=>'After introduction','middle'=>'Middle of content','end'=>'After content') as $key=>$label) printf('<option value="%s" %s>%s</option>',esc_attr($key),selected($placement,$key,false),esc_html($label));
+    echo '</select>';
+}
+add_action('save_post', function($id) {
+    if (!isset($_POST['yea_promotion_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['yea_promotion_nonce'])),'yea_promotion_save') || !current_user_can('edit_post',$id) || wp_is_post_revision($id) || wp_is_post_autosave($id) || !yea_promotion_eligible($id)) return;
+    $ids = array_filter(array_unique(array_map('absint',(array)($_POST['yea_promotion_courses'] ?? array()))),function($course){return get_post_type($course)==='yea_course' && get_post_status($course)==='publish';});
+    update_post_meta($id,'_yea_promotion_courses',array_values($ids));
+    $placement = sanitize_key($_POST['yea_promotion_placement'] ?? 'end');
+    update_post_meta($id,'_yea_promotion_placement',in_array($placement,array('start','intro','middle','end'),true)?$placement:'end');
+});
+add_filter('the_content', function($content) {
+    if (is_admin() || !is_singular(array('post','page')) || !is_main_query() || !in_the_loop()) return $content;
+    $id = get_queried_object_id();
+    if (!yea_promotion_eligible($id)) return $content;
+    $ids = (array)get_post_meta($id,'_yea_promotion_courses',true);
+    $html = '';
+    foreach ($ids as $course) {
+        $course = absint($course);
+        if (get_post_type($course)!=='yea_course' || get_post_status($course)!=='publish') continue;
+        $anchor = 'yea-activity-'.$course;
+        $return = get_permalink($id).'#'.$anchor;
+        $url = apply_filters('yea_activity_promotion_enrollment_url',get_permalink($course),$course,$return);
+        $href = is_user_logged_in() ? $url : wp_login_url($return);
+        $html .= '<aside id="'.esc_attr($anchor).'" class="yea-academy-programme-cta"><div>'.get_the_post_thumbnail($course,'medium',array('style'=>'max-width:180px;height:auto')).'<p class="yea-academy-kicker">YEA! Academy</p><h2>'.esc_html(get_the_title($course)).'</h2><p>'.esc_html(wp_strip_all_tags(get_post_field('post_excerpt',$course))).'</p></div><a class="yea-academy-button" href="'.esc_url($href).'">'.esc_html__('Mëso më shumë','yea-theme').'</a></aside>';
+    }
+    if (!$html) return $content;
+    $placement = get_post_meta($id,'_yea_promotion_placement',true);
+    if ($placement==='start') return $html.$content;
+    if (in_array($placement,array('intro','middle'),true) && preg_match_all('~</p>~i',$content,$matches,PREG_OFFSET_CAPTURE)) {
+        $index = $placement==='intro'?0:(int)floor((count($matches[0])-1)/2);
+        $offset = $matches[0][$index][1]+strlen($matches[0][$index][0]);
+        return substr_replace($content,$html,$offset,0);
+    }
+    return $content.$html;
+}, 30);

@@ -1669,3 +1669,208 @@ function yea_sync_header_navigation_from_primary_menu( $parsed_block ) {
 add_filter( 'render_block_data', 'yea_sync_header_navigation_from_primary_menu', 20 );
 
 require_once get_template_directory() . '/inc/i18n-installer.php';
+
+
+
+/**
+ * Render the primary menu as a wide, accessible sector directory.
+ * Menu hierarchy and destinations remain editable in Appearance > Menus.
+ */
+function yea_render_sector_navigation($content, $block) {
+    if (($block['blockName'] ?? '') !== 'core/navigation' ||
+        !preg_match('/(?:^|\s)nav(?:\s|$)/', $block['attrs']['className'] ?? '')) {
+        return $content;
+    }
+    $locations = get_nav_menu_locations();
+    $items = !empty($locations['primary']) ? wp_get_nav_menu_items($locations['primary']) : array();
+    if (!$items || is_wp_error($items)) {
+        return $content;
+    }
+    $groups = array();
+    foreach ($items as $item) {
+        if ($item->post_status === 'publish') {
+            $groups[(int) $item->menu_item_parent][] = $item;
+        }
+    }
+    if (empty($groups[0])) {
+        return $content;
+    }
+    $link = static function($item, $class = '') {
+        $current = (int) $item->object_id === get_queried_object_id() && $item->type === 'post_type' && is_singular();
+        if (is_front_page() && untrailingslashit($item->url) === untrailingslashit(home_url('/'))) {
+            $current = true;
+        }
+        $target = $item->target === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return '<a class="' . esc_attr($class) . '" href="' . esc_url($item->url) . '"' . ($current ? ' aria-current="page"' : '') . $target . '>' . esc_html(html_entity_decode(wp_strip_all_tags($item->title), ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8')) . '</a>';
+    };
+    $desc = array(
+        'yea-after-school' => __('Academic support and peer learning.', 'yea-theme'),
+        'yea-tech' => __('Coding, technology and innovation.', 'yea-theme'),
+        'yea-entrepreneurship' => __('Business ideas, skills and opportunities.', 'yea-theme'),
+        'yea-social-activities' => __('Community support and social impact.', 'yea-theme'),
+        'yea-international' => __('Youth mobility and cooperation.', 'yea-theme'),
+        'yea-voices' => __('Ideas, conversations and public dialogue.', 'yea-theme'),
+    );
+    $uid = wp_unique_id('yea-sector-nav-');
+    ob_start();
+    ?>
+    <nav class="yea-sector-nav" aria-label="<?php esc_attr_e('Primary navigation', 'yea-theme'); ?>">
+        <button class="yea-sector-mobile" type="button" aria-expanded="false" aria-controls="<?php echo esc_attr($uid); ?>" aria-label="<?php esc_attr_e('Toggle navigation', 'yea-theme'); ?>"><span></span><span></span><span></span></button>
+        <ul class="yea-sector-main" id="<?php echo esc_attr($uid); ?>">
+        <?php foreach ($groups[0] as $item) :
+            $children = $groups[(int) $item->ID] ?? array();
+            $panel_id = $uid . '-' . (int) $item->ID;
+            ?>
+            <li class="yea-sector-top<?php echo $children ? ' has-sectors' : ''; ?>">
+                <div class="yea-sector-topline">
+                    <?php echo $link($item, 'yea-sector-mainlink'); ?>
+                    <?php if ($children) : ?>
+                        <button class="yea-sector-toggle" type="button" aria-expanded="false" aria-controls="<?php echo esc_attr($panel_id); ?>" aria-label="<?php echo esc_attr(sprintf(__('Toggle %s menu', 'yea-theme'), wp_strip_all_tags($item->title))); ?>"><span aria-hidden="true"></span></button>
+                    <?php endif; ?>
+                </div>
+                <?php if ($children) : ?>
+                    <div class="yea-sector-panel" id="<?php echo esc_attr($panel_id); ?>" hidden>
+                        <div class="yea-sector-panel-inner">
+                            <div class="yea-sector-eyebrow"><?php esc_html_e('Explore our programmes', 'yea-theme'); ?></div>
+                            <ul class="yea-sector-grid">
+                                <?php foreach ($children as $sector) :
+                                    $programmes = $groups[(int) $sector->ID] ?? array();
+                                    $slug = $sector->type === 'post_type' ? get_post_field('post_name', $sector->object_id) : '';
+                                    ?>
+                                    <li class="yea-sector-column">
+                                        <?php echo $link($sector, 'yea-sector-heading'); ?>
+                                        <?php if (isset($desc[$slug])) : ?><p class="yea-sector-description"><?php echo esc_html($desc[$slug]); ?></p><?php endif; ?>
+                                        <?php if ($programmes) : ?>
+                                            <ul class="yea-sector-programmes">
+                                                <?php foreach ($programmes as $programme) : ?>
+                                                    <li><?php echo $link($programme, 'yea-sector-programme'); ?></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        <?php endif; ?>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                            <div class="yea-sector-panel-footer"><?php echo $link($item, 'yea-sector-all'); ?></div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+        </ul>
+    </nav>
+    <?php
+    return ob_get_clean();
+}
+add_filter('render_block', 'yea_render_sector_navigation', 50, 2);
+
+function yea_enqueue_sector_navigation() {
+    $css = <<<'CSS'
+.site-header .yea-sector-nav { min-width:0; display:flex; justify-content:flex-end; align-items:center; font-family:Montserrat,system-ui,sans-serif; }
+.yea-sector-nav ul { list-style:none; padding:0; margin:0; }
+.yea-sector-nav [hidden] { display:none !important; }
+.yea-sector-nav .yea-sector-main { display:flex; align-items:center; justify-content:flex-end; gap:clamp(12px,2vw,28px); }
+.yea-sector-topline { display:flex; align-items:center; gap:2px; }
+.yea-sector-mainlink { font-size:.88rem; font-weight:600; padding:12px 0; white-space:nowrap; color:var(--ink); }
+.yea-sector-nav a:hover,.yea-sector-nav a[aria-current="page"] { color:var(--primary-dark); }
+.yea-sector-nav button { font:inherit; color:var(--ink); cursor:pointer; background:transparent; border:0; }
+.yea-sector-nav :is(a,button):focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+.yea-sector-toggle { width:30px; height:36px; display:grid; place-items:center; }
+.yea-sector-toggle span { width:7px; height:7px; border-right:1.7px solid currentColor; border-bottom:1.7px solid currentColor; transform:rotate(45deg) translate(-2px,-2px); }
+.yea-sector-toggle[aria-expanded="true"] span { transform:rotate(225deg) translate(-2px,-2px); }
+.yea-sector-mobile { display:none; }
+.yea-sector-panel { position:absolute; top:100%; left:0; right:0; background:var(--card); border-block:1px solid var(--line); box-shadow:var(--shadow); max-height:calc(100dvh - 110px); overflow:auto; overscroll-behavior:contain; }
+.yea-sector-panel-inner { width:min(var(--max),calc(100% - 48px)); margin:auto; }
+.yea-sector-eyebrow { padding:18px 0; color:var(--muted); font-size:.73rem; letter-spacing:.09em; font-weight:700; text-transform:uppercase; border-bottom:1px solid var(--line); }
+.yea-sector-nav .yea-sector-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.yea-sector-column { padding:22px 24px; border-bottom:1px solid var(--line); border-right:1px solid var(--line); min-width:0; }
+.yea-sector-column:nth-child(3n+1) { padding-left:0; }
+.yea-sector-column:nth-child(3n) { border-right:0; }
+.yea-sector-heading { display:inline-block; font-family:"Bebas Neue",Montserrat,sans-serif; font-weight:400; font-size:1.55rem; line-height:1.15; letter-spacing:.015em; color:var(--primary-dark); }
+.yea-sector-description { margin:4px 0 11px; font-size:.77rem; line-height:1.5; color:var(--muted); }
+.yea-sector-nav .yea-sector-programmes { display:grid; gap:2px; }
+.yea-sector-programme { display:block; padding:5px 8px; margin-left:-8px; border-radius:4px; font-size:.84rem; line-height:1.5; font-weight:500; overflow-wrap:anywhere; }
+.yea-sector-programme:hover { background:var(--soft); }
+.yea-sector-panel-footer { display:flex; justify-content:flex-end; padding:12px 0 16px; }
+.yea-sector-all { font-size:.85rem; font-weight:700; color:var(--primary-dark); }
+@media(max-width:1024px) {
+ .site-header .yea-sector-nav { flex:0 0 auto; }
+ .yea-sector-mobile { display:flex; width:44px; height:44px; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
+ .yea-sector-mobile span { display:block; width:22px; height:2px; background:currentColor; }
+ .yea-sector-mobile[aria-expanded="true"] span:first-child { transform:translateY(7px) rotate(45deg); }
+ .yea-sector-mobile[aria-expanded="true"] span:nth-child(2) { opacity:0; }
+ .yea-sector-mobile[aria-expanded="true"] span:last-child { transform:translateY(-7px) rotate(-45deg); }
+ .yea-sector-nav .yea-sector-main { display:none; position:absolute; top:100%; left:0; right:0; background:var(--card); max-height:calc(100dvh - var(--yea-sector-header-height,80px)); overflow:auto; overscroll-behavior:contain; border-top:1px solid var(--line); padding:8px 20px 24px; }
+ .yea-sector-nav.is-open .yea-sector-main { display:block; }
+ .yea-sector-topline { justify-content:space-between; border-bottom:1px solid var(--line); }
+ .yea-sector-mainlink { display:block; flex:1; padding:14px 0; font-size:1rem; }
+ .yea-sector-toggle { width:44px; height:44px; }
+ .yea-sector-panel { position:static; box-shadow:none; max-height:none; overflow:visible; border:0; }
+ .yea-sector-panel-inner { width:100%; }
+ .yea-sector-nav .yea-sector-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .yea-sector-column,.yea-sector-column:nth-child(3n+1) { padding:16px 12px; border-right:0; }
+ .yea-sector-column:nth-child(odd) { padding-left:0; border-right:1px solid var(--line); }
+ .yea-sector-programme { padding-block:9px; }
+}
+@media(max-width:560px) {
+ .yea-sector-nav .yea-sector-grid { grid-template-columns:1fr; }
+ .yea-sector-column,.yea-sector-column:nth-child(n) { border-right:0; padding:16px 0; }
+}
+CSS;
+    wp_add_inline_style('yea-responsive', $css);
+    $js = <<<'JS'
+(function () {
+    function init() {
+        document.querySelectorAll('.yea-sector-nav').forEach(function(nav) {
+            const mobile = nav.querySelector('.yea-sector-mobile');
+            const toggles = Array.from(nav.querySelectorAll('.yea-sector-toggle'));
+            const viewport = window.matchMedia('(max-width: 1024px)');
+            const header = nav.closest('.site-header');
+            let openToggle = null;
+            function closePanel(restore) {
+                if (!openToggle) return;
+                const old = openToggle;
+                document.getElementById(old.getAttribute('aria-controls')).hidden = true;
+                old.setAttribute('aria-expanded','false');
+                openToggle = null;
+                if (restore) old.focus();
+            }
+            function setMobile(open, restore) {
+                nav.classList.toggle('is-open',open);
+                mobile.setAttribute('aria-expanded',String(open));
+                if (header) nav.style.setProperty('--yea-sector-header-height',header.offsetHeight+'px');
+                if (!open) closePanel(false);
+                if (restore) mobile.focus();
+            }
+            mobile.addEventListener('click',function(){setMobile(!nav.classList.contains('is-open'),false);});
+            toggles.forEach(function(toggle) {
+                toggle.addEventListener('click',function(){
+                    const wasOpen = openToggle === toggle;
+                    closePanel(false);
+                    if (!wasOpen) {
+                        document.getElementById(toggle.getAttribute('aria-controls')).hidden = false;
+                        toggle.setAttribute('aria-expanded','true');
+                        openToggle = toggle;
+                    }
+                });
+            });
+            document.addEventListener('pointerdown',function(e){
+                if (!nav.contains(e.target)) { closePanel(false); if (viewport.matches) setMobile(false,false); }
+            });
+            document.addEventListener('keydown',function(e){
+                if (e.key !== 'Escape') return;
+                if (openToggle) { e.preventDefault(); closePanel(true); }
+                else if (nav.classList.contains('is-open')) { e.preventDefault(); setMobile(false,true); }
+            });
+            nav.addEventListener('focusout',function(e){
+                if (!viewport.matches && e.relatedTarget && !nav.contains(e.relatedTarget)) closePanel(false);
+            });
+            viewport.addEventListener('change',function(){setMobile(false,false);});
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init);
+    else init();
+})();
+JS;
+    wp_add_inline_script('yea-theme', $js, 'after');
+}
+add_action('wp_enqueue_scripts', 'yea_enqueue_sector_navigation', 30);

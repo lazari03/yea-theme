@@ -2224,3 +2224,13 @@ CSS;
     wp_add_inline_style('yea-responsive', $css);
 }
 add_action('wp_enqueue_scripts', 'yea_academy_ui_polish', 120);
+
+
+/* Academy poster edge-to-edge */
+add_action('wp_enqueue_scripts', function() {
+    wp_add_inline_style('yea-responsive', '
+body .yac-card > .yac-poster { display:block; position:relative; width:100%; aspect-ratio:16/9; flex:0 0 auto; padding:0!important; margin:0!important; overflow:hidden; border-radius:0; }
+body .yac-card > .yac-poster > img { position:absolute; inset:0; display:block; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; object-fit:cover; object-position:center; margin:0!important; padding:0!important; border-radius:0!important; }
+body .yac-card > .yac-poster > .yac-poster-fallback { position:absolute; inset:0; width:100%; height:100%; margin:0!important; box-sizing:border-box; }
+');
+}, 130);

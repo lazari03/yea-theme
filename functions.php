@@ -1701,6 +1701,9 @@ function yea_render_sector_navigation($content, $block) {
             $current = true;
         }
         $target = $item->target === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+        if ($class === 'yea-sector-mainlink' && $item->type === 'post_type' && get_post_field('post_name', $item->object_id) === 'academy') {
+            $class .= ' yea-academy-cta';
+        }
         return '<a class="' . esc_attr($class) . '" href="' . esc_url($item->url) . '"' . ($current ? ' aria-current="page"' : '') . $target . '>' . esc_html(html_entity_decode(wp_strip_all_tags($item->title), ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8')) . '</a>';
     };
     $desc = array(
@@ -1903,3 +1906,260 @@ JS;
     wp_add_inline_script('yea-theme', $js, 'after');
 }
 add_action('wp_enqueue_scripts', 'yea_enqueue_sector_navigation', 30);
+
+
+
+/**
+ * Academy entry point and shared programme directory.
+ * This first phase uses WordPress authentication; enrolment is not yet implemented.
+ */
+function yea_academy_page_url($slug = 'academy') {
+    $page = get_page_by_path($slug);
+    return $page && $page->post_status === 'publish' ? get_permalink($page) : '';
+}
+
+function yea_academy_sectors() {
+    $locations = get_nav_menu_locations();
+    $items = !empty($locations['primary']) ? wp_get_nav_menu_items($locations['primary']) : array();
+    if (!$items || is_wp_error($items)) return array();
+    $by_parent = array();
+    $projects_id = 0;
+    foreach ($items as $item) {
+        if ($item->post_status !== 'publish' || !empty($item->_invalid)) continue;
+        if ($item->type === 'post_type' && get_post_status($item->object_id) !== 'publish') continue;
+        $by_parent[(int) $item->menu_item_parent][] = $item;
+        if (!(int) $item->menu_item_parent && $item->type === 'post_type' &&
+            get_post_field('post_name', $item->object_id) === 'projects') {
+            $projects_id = (int) $item->ID;
+        }
+    }
+    if (!$projects_id || empty($by_parent[$projects_id])) return array();
+    $result = array();
+    foreach ($by_parent[$projects_id] as $sector) {
+        $result[] = array('sector' => $sector, 'programmes' => $by_parent[(int) $sector->ID] ?? array());
+    }
+    return $result;
+}
+
+function yea_academy_menu_title($item) {
+    return html_entity_decode(wp_strip_all_tags($item->title), ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8');
+}
+
+function yea_academy_menu_link($item) {
+    return '<a href="' . esc_url($item->url) . '">' . esc_html(yea_academy_menu_title($item)) . '</a>';
+}
+
+/* Avoid caching the account-specific portal and its logout nonce. */
+function yea_academy_no_cache() {
+    if (is_page('academy')) {
+        if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+        nocache_headers();
+    }
+}
+add_action('template_redirect', 'yea_academy_no_cache', 0);
+
+function yea_academy_portal_shortcode() {
+    $url = yea_academy_page_url();
+    if (!$url) return '';
+    $contact = yea_academy_page_url('contact-2');
+    ob_start();
+    ?>
+    <section class="yea-academy-portal" aria-label="<?php esc_attr_e('YEA Academy', 'yea-theme'); ?>">
+        <?php if (!is_user_logged_in()) : ?>
+            <div class="yea-academy-entry">
+                <div class="yea-academy-intro">
+                    <p class="yea-academy-kicker"><?php esc_html_e('One account. More opportunities.', 'yea-theme'); ?></p>
+                    <h2><?php esc_html_e('Your learning journey starts here', 'yea-theme'); ?></h2>
+                    <p><?php esc_html_e('Sign in to explore YEA! programmes and the student portal. Course enrolment and student services will be introduced in future releases.', 'yea-theme'); ?></p>
+                </div>
+                <div class="yea-academy-access">
+                    <h3><?php esc_html_e('Academy Login', 'yea-theme'); ?></h3>
+                    <p><?php esc_html_e('Use your existing YEA! website account.', 'yea-theme'); ?></p>
+                    <a class="yea-academy-button" href="<?php echo esc_url(wp_login_url($url)); ?>"><?php esc_html_e('Sign in to Academy', 'yea-theme'); ?></a>
+                    <a href="<?php echo esc_url(wp_lostpassword_url($url)); ?>"><?php esc_html_e('Forgot your password?', 'yea-theme'); ?></a>
+                    <?php if ($contact) : ?><a href="<?php echo esc_url($contact); ?>"><?php esc_html_e('Request an account', 'yea-theme'); ?></a><?php endif; ?>
+                    <?php if ($privacy = yea_academy_page_url('privacy-policy')) : ?><small><a href="<?php echo esc_url($privacy); ?>"><?php esc_html_e('Privacy Policy', 'yea-theme'); ?></a></small><?php endif; ?>
+                </div>
+            </div>
+        <?php else : ?>
+            <div class="yea-academy-dashboard-head">
+                <div>
+                    <p class="yea-academy-kicker"><?php esc_html_e('Student portal', 'yea-theme'); ?></p>
+                    <h2><?php esc_html_e('Explore YEA! programmes', 'yea-theme'); ?></h2>
+                    <p><?php esc_html_e('Browse the programme directory. Online course enrolment is not available yet.', 'yea-theme'); ?></p>
+                </div>
+                <a class="yea-academy-secondary" href="<?php echo esc_url(wp_logout_url($url)); ?>"><?php esc_html_e('Sign out', 'yea-theme'); ?></a>
+            </div>
+            <div class="yea-academy-grid">
+                <?php foreach (yea_academy_sectors() as $group) : ?>
+                    <section class="yea-academy-card">
+                        <h3><?php echo yea_academy_menu_link($group['sector']); ?></h3>
+                        <ul>
+                            <?php foreach ($group['programmes'] as $item) : ?>
+                                <li><?php echo yea_academy_menu_link($item); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </section>
+                <?php endforeach; ?>
+            </div>
+            <div class="yea-academy-notice">
+                <strong><?php esc_html_e('Coming in future releases', 'yea-theme'); ?></strong>
+                <p><?php esc_html_e('My courses, applications, attendance, timetables, notifications and certificates. Existing registration procedures remain available on individual programme pages.', 'yea-theme'); ?></p>
+                <?php if ($contact) : ?><a href="<?php echo esc_url($contact); ?>"><?php esc_html_e('Contact the YEA! team', 'yea-theme'); ?></a><?php endif; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+    <?php
+    return ob_get_clean();
+}
+add_shortcode('yea_academy_portal', 'yea_academy_portal_shortcode');
+
+/* Only add the Academy call to action on actual programme pages. */
+function yea_academy_programme_cta($content) {
+    if (!is_page() || !is_main_query() || !in_the_loop() || is_admin()) return $content;
+    $url = yea_academy_page_url();
+    if (!$url) return $content;
+    $id = get_queried_object_id();
+    $programme = false;
+    foreach (yea_academy_sectors() as $group) {
+        foreach (array_merge(array($group['sector']), $group['programmes']) as $item) {
+            if ($item->type === 'post_type' && (int) $item->object_id === (int) $id) {
+                $programme = true;
+                break 2;
+            }
+        }
+    }
+    if (!$programme || strpos($content, 'yea-academy-programme-cta') !== false) return $content;
+    return $content . '<aside class="yea-academy-programme-cta"><div><h2>' .
+        esc_html__('Discover YEA! Academy', 'yea-theme') . '</h2><p>' .
+        esc_html__('Explore programmes and sign in to your account. Online course enrolment will be introduced in a future release.', 'yea-theme') .
+        '</p></div><a class="yea-academy-button" href="' . esc_url($url) . '">' .
+        esc_html__('Academy Login', 'yea-theme') . '</a></aside>';
+}
+add_filter('the_content', 'yea_academy_programme_cta', 25);
+
+/* Expanded footer follows the same WordPress-managed sector menu as the header. */
+function yea_academy_footer_group($heading, $links) {
+    $html = '';
+    foreach ($links as $slug => $label) {
+        $url = yea_academy_page_url($slug);
+        if ($url) $html .= '<li><a href="' . esc_url($url) . '">' . esc_html($label) . '</a></li>';
+    }
+    if (!$html) return;
+    echo '<section class="yea-directory-group"><h3>' . esc_html($heading) . '</h3><ul>' . $html . '</ul></section>';
+}
+
+function yea_render_directory_footer($content, $block) {
+    if (($block['blockName'] ?? '') !== 'core/template-part' ||
+        ($block['attrs']['slug'] ?? '') !== 'footer') return $content;
+    $sectors = yea_academy_sectors();
+    if (!$sectors) return $content;
+    ob_start();
+    ?>
+    <footer class="wp-block-group site-footer yea-directory-footer">
+        <div class="container">
+            <div class="yea-directory-intro">
+                <div class="yea-directory-brand">
+                    <?php if (has_custom_logo()) : ?>
+                        <div class="footer-brand-logo"><?php echo get_custom_logo(); ?></div>
+                    <?php else : ?>
+                        <a href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html(get_bloginfo('name')); ?></a>
+                    <?php endif; ?>
+                    <p><?php esc_html_e('Young Entrepreneurs Albania — education, entrepreneurship, innovation and social responsibility.', 'yea-theme'); ?></p>
+                </div>
+                <div class="yea-directory-social"><?php echo yea_footer_follow_shortcode(); ?></div>
+            </div>
+            <nav class="yea-directory-grid" aria-label="<?php esc_attr_e('Explore YEA! programmes', 'yea-theme'); ?>">
+                <?php foreach ($sectors as $group) : ?>
+                    <section class="yea-directory-group">
+                        <h3><?php echo yea_academy_menu_link($group['sector']); ?></h3>
+                        <ul>
+                            <?php foreach ($group['programmes'] as $item) : ?>
+                                <li><?php echo yea_academy_menu_link($item); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </section>
+                <?php endforeach; ?>
+                <?php yea_academy_footer_group(__('Organisation', 'yea-theme'), array('about'=>__('About YEA!', 'yea-theme'), 'team'=>__('Our team', 'yea-theme'), 'contact-2'=>__('Contact', 'yea-theme'))); ?>
+                <?php yea_academy_footer_group(__('Academy', 'yea-theme'), array('academy'=>__('Academy Login', 'yea-theme'), 'projects'=>__('All programmes', 'yea-theme'), 'yea-certificate-validator'=>__('Certificate validator', 'yea-theme'))); ?>
+                <?php yea_academy_footer_group(__('Resources', 'yea-theme'), array('blog'=>__('Blog', 'yea-theme'), 'latest-news'=>__('Latest news', 'yea-theme'), 'learning-resources'=>__('Learning resources', 'yea-theme'))); ?>
+            </nav>
+            <div class="yea-directory-bottom">
+                <div>
+                    <p><?php echo esc_html(sprintf(__('© %s Young Entrepreneurs Albania', 'yea-theme'), wp_date('Y'))); ?></p>
+                    <small><?php echo esc_html(get_theme_mod('yea_footer_text', __('Built for community, trust, and visible impact.', 'yea-theme'))); ?></small>
+                </div>
+                <nav aria-label="<?php esc_attr_e('Legal information', 'yea-theme'); ?>">
+                    <?php foreach (array('privacy-policy'=>__('Privacy Policy', 'yea-theme'), 'terms-and-conditions'=>__('Terms & Conditions', 'yea-theme'), 'cookie-policy'=>__('Cookie Policy', 'yea-theme')) as $slug => $label) :
+                        $url = yea_academy_page_url($slug);
+                        if (!$url) continue; ?>
+                        <a href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
+                    <?php endforeach; ?>
+                </nav>
+            </div>
+        </div>
+    </footer>
+    <?php
+    return ob_get_clean();
+}
+add_filter('render_block', 'yea_render_directory_footer', 60, 2);
+
+/* Keep the portal and footer on the existing brand tokens and typography. */
+function yea_enqueue_academy_directory_styles() {
+    $css = <<<'CSS'
+.yea-sector-nav .yea-academy-cta { background:var(--primary-dark);color:#fff;border-radius:999px;padding:10px 17px; }
+.yea-sector-nav .yea-academy-cta:hover,.yea-sector-nav .yea-academy-cta[aria-current="page"] { background:var(--primary);color:#fff; }
+.yea-academy-portal,.yea-academy-programme-cta { font-family:Montserrat,system-ui,sans-serif; }
+.yea-academy-portal { margin-block:24px 48px; }
+.yea-academy-entry { display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);border:1px solid var(--line);background:var(--card);border-radius:var(--radius);overflow:hidden; }
+.yea-academy-intro,.yea-academy-access { padding:clamp(24px,4vw,48px); }
+.yea-academy-intro { background:var(--soft); }
+.yea-academy-portal h2,.yea-academy-programme-cta h2 { font-family:"Bebas Neue",Montserrat,sans-serif;font-size:clamp(1.9rem,3.5vw,3rem);line-height:1.1;color:var(--ink);margin:0 0 12px; }
+.yea-academy-kicker { text-transform:uppercase;font-size:.75rem;letter-spacing:.08em;font-weight:700;color:var(--primary-dark); }
+.yea-academy-access { display:flex;flex-direction:column;align-items:flex-start;gap:12px; }
+.yea-academy-access h3,.yea-academy-access p { margin:0; }
+.yea-academy-access a:not(.yea-academy-button) { color:var(--primary-dark);font-size:.9rem; }
+.yea-academy-button,.yea-academy-secondary { display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;padding:10px 20px;font-weight:700;font-size:.88rem;text-decoration:none!important;white-space:normal;text-align:center; }
+.yea-academy-button { background:var(--primary-dark);color:#fff!important; }
+.yea-academy-button:hover { background:var(--primary); }
+.yea-academy-secondary { border:1px solid var(--line);color:var(--primary-dark); }
+.yea-academy-dashboard-head,.yea-academy-programme-cta { display:flex;justify-content:space-between;align-items:center;gap:24px; }
+.yea-academy-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-block:24px; }
+.yea-academy-card { border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card);min-width:0; }
+.yea-academy-card h3 { font-family:"Bebas Neue",Montserrat,sans-serif;color:var(--primary-dark);font-size:1.5rem;margin:0 0 12px; }
+.yea-academy-card ul { list-style:none;padding:0;margin:0; }
+.yea-academy-card li a { display:block;border-top:1px solid var(--line);padding:10px 0;font-size:.86rem; }
+.yea-academy-notice,.yea-academy-programme-cta { padding:24px;background:var(--soft);border:1px solid var(--line);border-radius:16px;margin-block:24px; }
+.yea-academy-programme-cta p { margin:0; }
+.yea-academy-portal a:focus-visible,.yea-academy-programme-cta a:focus-visible,.yea-directory-footer a:focus-visible { outline:2px solid var(--primary);outline-offset:4px; }
+.site-footer.yea-directory-footer { padding-block:44px 24px;background:var(--bg);color:var(--ink);border-top:1px solid var(--line); }
+.yea-directory-intro { display:flex;justify-content:space-between;gap:32px;padding-bottom:26px;border-bottom:1px solid var(--line); }
+.yea-directory-brand { max-width:480px; }
+.yea-directory-brand p,.yea-directory-social p { font-size:.88rem;color:var(--muted);line-height:1.6; }
+.yea-directory-brand .footer-brand-logo img { max-width:152px;height:auto; }
+.yea-directory-social { max-width:420px; }
+.yea-directory-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); }
+.yea-directory-group { padding:22px 22px 22px 0;border-bottom:1px solid var(--line);min-width:0; }
+.yea-directory-group h3 { color:var(--primary-dark);font-family:"Bebas Neue",Montserrat,sans-serif;font-weight:400;font-size:1.4rem;margin:0 0 10px; }
+.yea-directory-group ul { list-style:none;padding:0;margin:0; }
+.yea-directory-group li a { display:block;color:var(--muted);padding:4px 0;font-size:.85rem;overflow-wrap:anywhere; }
+.yea-directory-footer a:hover { color:var(--primary-dark);text-decoration:underline; }
+.yea-directory-bottom { display:flex;justify-content:space-between;gap:20px;align-items:center;padding-top:24px; }
+.yea-directory-bottom p { margin:0;font-size:.82rem;font-weight:600; }
+.yea-directory-bottom small { color:var(--muted);font-size:.75rem; }
+.yea-directory-bottom nav { display:flex;gap:18px;flex-wrap:wrap; }
+.yea-directory-bottom nav a { font-size:.78rem;color:var(--muted); }
+@media(max-width:1024px) {
+ .yea-sector-nav .yea-academy-cta { flex:0 1 auto;margin-block:6px; }
+ .yea-academy-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+ .yea-academy-entry,.yea-academy-grid { grid-template-columns:1fr; }
+ .yea-academy-dashboard-head,.yea-academy-programme-cta,.yea-directory-intro,.yea-directory-bottom { align-items:flex-start;flex-direction:column; }
+ .yea-directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:360px) { .yea-directory-grid { grid-template-columns:1fr; } }
+CSS;
+    wp_add_inline_style('yea-responsive', $css);
+}
+add_action('wp_enqueue_scripts', 'yea_enqueue_academy_directory_styles', 40);

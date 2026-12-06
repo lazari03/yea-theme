@@ -17,8 +17,17 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      FTP_THEME_DIR: ${{ vars.FTP_THEME_DIR }}
 
     steps:
+      - name: Verify theme deployment directory
+        run: |
+          if [[ ! "$FTP_THEME_DIR" =~ ^([a-zA-Z0-9_-]+/)+$ ]]; then
+            echo "::error::Set FTP_THEME_DIR to the theme directory relative to the FTP login root, with a trailing slash."
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
@@ -59,7 +68,7 @@ jobs:
           port: 21
           security: strict
           local-dir: ./
-          server-dir: ./
+          server-dir: ${{ env.FTP_THEME_DIR }}
           dangerous-clean-slate: false
           exclude: |
             **/.git*

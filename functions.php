@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define theme version
-define('YEA_VERSION', '1.3.74');
+define('YEA_VERSION', '1.3.75');
 
 require_once get_template_directory() . '/inc/award-form-config.php';
 require_once get_template_directory() . '/inc/award-delivery.php';
@@ -1781,7 +1781,7 @@ function yea_enqueue_sector_navigation() {
 .yea-sector-toggle span { width:7px; height:7px; border-right:1.7px solid currentColor; border-bottom:1.7px solid currentColor; transform:rotate(45deg) translate(-2px,-2px); }
 .yea-sector-toggle[aria-expanded="true"] span { transform:rotate(225deg) translate(-2px,-2px); }
 .yea-sector-mobile { display:none; }
-.yea-sector-panel { position:absolute; top:100%; left:0; right:0; background:var(--card); border-block:1px solid var(--line); box-shadow:var(--shadow); max-height:calc(100dvh - 110px); overflow:auto; overscroll-behavior:contain; }
+.yea-sector-panel { position:absolute; top:100%; left:0; right:0; max-height:calc(100dvh - 110px); overflow:auto; overscroll-behavior:contain; }
 .yea-sector-panel-inner { width:min(var(--max),calc(100% - 48px)); margin:auto; }
 .yea-sector-eyebrow { padding:18px 0; color:var(--muted); font-size:.73rem; letter-spacing:.09em; font-weight:700; text-transform:uppercase; border-bottom:1px solid var(--line); }
 .yea-sector-nav .yea-sector-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -1802,7 +1802,7 @@ function yea_enqueue_sector_navigation() {
  .yea-sector-mobile[aria-expanded="true"] span:first-child { transform:translateY(7px) rotate(45deg); }
  .yea-sector-mobile[aria-expanded="true"] span:nth-child(2) { opacity:0; }
  .yea-sector-mobile[aria-expanded="true"] span:last-child { transform:translateY(-7px) rotate(-45deg); }
- .yea-sector-nav .yea-sector-main { display:none; position:absolute; top:100%; left:0; right:0; background:var(--card); max-height:calc(100dvh - var(--yea-sector-header-height,80px)); overflow:auto; overscroll-behavior:contain; border-top:1px solid var(--line); padding:8px 20px 24px; }
+ .yea-sector-nav .yea-sector-main { display:none; position:absolute; top:100%; left:0; right:0; max-height:calc(100dvh - var(--yea-sector-header-height,80px)); overflow:auto; overscroll-behavior:contain; border-top:1px solid var(--line); padding:8px 20px 24px; }
  .yea-sector-nav.is-open .yea-sector-main { display:block; }
  .yea-sector-topline { justify-content:space-between; border-bottom:1px solid var(--line); }
  .yea-sector-mainlink { display:block; flex:1; padding:14px 0; font-size:1rem; }
@@ -2168,17 +2168,6 @@ add_action('wp_enqueue_scripts', 'yea_enqueue_academy_directory_styles', 40);
 /* Academy: contain the shortcode canvas independently of Gutenberg alignment rules. */
 function yea_academy_ui_polish() {
     $css = <<<'CSS'
-.site-header { background:rgba(246,251,252,.88); -webkit-backdrop-filter:blur(26px) saturate(155%); backdrop-filter:blur(26px) saturate(155%); border-bottom:1px solid rgba(37,109,122,.14); box-shadow:0 4px 20px rgba(20,55,65,.05),inset 0 1px 0 rgba(255,255,255,.8); }
-.site-header.scrolled { background:rgba(246,251,252,.92); box-shadow:0 6px 24px rgba(20,55,65,.09); }
-.site-header .yea-sector-mainlink { color:#172c35; font-weight:650; }
-.site-header .yea-sector-nav .yea-academy-cta { color:#fff; background:#176777; }
-.site-header .yea-sector-nav .yea-academy-cta:hover { color:#fff; background:#125462; }
-.site-header .yea-sector-toggle,.site-header .yea-sector-mobile { color:#17343e; }
-@media(min-width:1025px){
- .site-header .yea-sector-main { gap:clamp(8px,1.2vw,18px); }
- .site-header .yea-sector-topline { border-radius:999px; padding-inline:8px; }
- .site-header .yea-sector-topline:hover { background:rgba(37,109,122,.07); }
-}
 body.yac-academy-page .editorial-hero,body.page-id-4639 .editorial-hero { padding-block:clamp(24px,3vw,44px); margin-bottom:24px; }
 body.yac-academy-page .editorial-header .wp-block-post-title,body.page-id-4639 .editorial-header .wp-block-post-title { font-size:clamp(2rem,3.7vw,3.4rem);margin-block:12px 0; }
 body.yac-academy-page .editorial-content,body.page-id-4639 .editorial-content { width:100%;min-width:0; }
@@ -2219,7 +2208,6 @@ body .yac-portal :is(a,button,input,select,textarea):focus-visible { outline:3px
  body .yac-portal .yac-registration { padding-inline:0; }
 }
 @media(prefers-reduced-motion:reduce){body .yac-portal .yac-card{transition:none}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .site-header,.site-header.scrolled { background:#f6fbfc; } }
 CSS;
     wp_add_inline_style('yea-responsive', $css);
 }

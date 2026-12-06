@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      FTP_THEME_DIR: ${{ vars.FTP_THEME_DIR }}
+      FTP_THEME_DIR: ${{ secrets.FTP_THEME_DIR }}
 
     steps:
       - name: Verify theme deployment directory

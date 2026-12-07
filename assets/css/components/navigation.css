@@ -82,6 +82,7 @@
   --yea-glass-highlight: inset 0 1px 0 var(--yea-glass-rim), inset 0 -1px 0 rgba(255, 255, 255, .46);
   --yea-header-top: 0px;
   --yea-header-gutter: clamp(12px, 4vw, 72px);
+  --yea-nav-padding: clamp(12px, 1.8vw, 24px);
   top: var(--yea-header-top);
   padding-block: 10px 4px;
   transition: transform 220ms ease, opacity 180ms ease;
@@ -97,9 +98,9 @@
 
 .site-header .header-inner {
   position: relative;
-  width: min(1600px, calc(100% - var(--yea-header-gutter) * 2));
+  width: min(var(--max), calc(100% - var(--yea-header-gutter) * 2));
   min-height: 70px;
-  padding-inline: clamp(12px, 1.6vw, 26px);
+  padding-inline: var(--yea-nav-padding);
   border-radius: 999px;
 }
 
@@ -167,8 +168,17 @@
 }
 
 @media (min-width: 1025px) {
-  .site-header .yea-sector-main { gap: clamp(6px, 1vw, 16px); }
-  .site-header .yea-sector-top:has(.yea-academy-cta) { margin-inline-start: clamp(6px, 1vw, 16px); }
+  .site-header .header-inner { gap: clamp(12px, 1.7vw, 24px); }
+
+  .site-header .header-inner > .yea-sector-nav { justify-content: flex-start; }
+
+  .site-header .yea-sector-nav .yea-sector-main {
+    width: 100%;
+    justify-content: flex-start;
+    gap: clamp(4px, .7vw, 12px);
+  }
+
+  .site-header .yea-sector-top:has(.yea-academy-cta) { margin-inline-start: auto; }
   .site-header .yea-sector-topline { border-radius: 999px; padding-inline: 8px; }
 
   .site-header .yea-sector-topline:is(:hover, :focus-within, :has([aria-expanded="true"])) {
@@ -181,6 +191,11 @@
     border: 1px solid var(--yea-glass-outline);
     border-radius: 24px;
     box-shadow: var(--yea-glass-highlight), var(--yea-glass-shadow);
+  }
+
+  .site-header .yea-sector-panel-inner {
+    width: auto;
+    margin-inline: max(0px, calc(var(--yea-nav-padding) - 1px));
   }
 }
 

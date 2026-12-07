@@ -62,6 +62,11 @@
     },
     "spacing": {
       "blockGap": "1.5rem",
+      "spacingSizes": [
+        { "slug": "compact", "name": "Compact", "size": "0.75rem" },
+        { "slug": "regular", "name": "Regular", "size": "1.5rem" },
+        { "slug": "section", "name": "Section", "size": "clamp(2.5rem, 6vw, 5rem)" }
+      ],
       "units": [
         "px",
         "rem",
@@ -112,6 +117,12 @@
           "slug": "x-large",
           "size": "2rem",
           "name": "Extra Large"
+        },
+        {
+          "slug": "section-heading",
+          "size": "clamp(2.2rem, 4vw, 3.6rem)",
+          "name": "Section heading",
+          "fluid": false
         },
         {
           "slug": "xx-large",

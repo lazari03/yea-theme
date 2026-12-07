@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define theme version
-define('YEA_VERSION', '1.3.79');
+define('YEA_VERSION', '1.3.80');
 
 require_once get_template_directory() . '/inc/award-form-config.php';
 require_once get_template_directory() . '/inc/award-delivery.php';
@@ -470,7 +470,7 @@ function yea_adjust_brightness($hex, $steps) {
  * Custom excerpt length
  */
 function yea_excerpt_length($length) {
-    return 20;
+    return 25;
 }
 add_filter('excerpt_length', 'yea_excerpt_length');
 
@@ -1688,9 +1688,9 @@ function yea_render_sector_navigation($content, $block) {
     }
     $groups = array();
     foreach ($items as $item) {
-        if ($item->post_status === 'publish') {
-            $groups[(int) $item->menu_item_parent][] = $item;
-        }
+        if ($item->post_status !== 'publish') continue;
+        if ($item->type === 'post_type' && get_post_field('post_name', $item->object_id) === 'cisco-networking-academy') continue;
+        $groups[(int) $item->menu_item_parent][] = $item;
     }
     if (empty($groups[0])) {
         return $content;
@@ -1753,7 +1753,7 @@ function yea_render_sector_navigation($content, $block) {
                                     </li>
                                 <?php endforeach; ?>
                             </ul>
-                            <div class="yea-sector-panel-footer"><?php echo $link($item, 'yea-sector-all'); ?></div>
+
                         </div>
                     </div>
                 <?php endif; ?>
@@ -2039,7 +2039,7 @@ function yea_academy_programme_cta($content) {
 }
 add_filter('the_content', 'yea_academy_programme_cta', 25);
 
-/* Expanded footer follows the same WordPress-managed sector menu as the header. */
+/* Footer links resolve to published WordPress pages. */
 function yea_academy_footer_group($heading, $links) {
     $html = '';
     foreach ($links as $slug => $label) {
@@ -2053,8 +2053,6 @@ function yea_academy_footer_group($heading, $links) {
 function yea_render_directory_footer($content, $block) {
     if (($block['blockName'] ?? '') !== 'core/template-part' ||
         ($block['attrs']['slug'] ?? '') !== 'footer') return $content;
-    $sectors = yea_academy_sectors();
-    if (!$sectors) return $content;
     ob_start();
     ?>
     <footer class="wp-block-group site-footer yea-directory-footer">
@@ -2070,33 +2068,20 @@ function yea_render_directory_footer($content, $block) {
                 </div>
                 <div class="yea-directory-social"><?php echo yea_footer_follow_shortcode(); ?></div>
             </div>
-            <nav class="yea-directory-grid" aria-label="<?php esc_attr_e('Explore YEA! programmes', 'yea-theme'); ?>">
-                <?php foreach ($sectors as $group) : ?>
-                    <section class="yea-directory-group">
-                        <h3><?php echo yea_academy_menu_link($group['sector']); ?></h3>
-                        <ul>
-                            <?php foreach ($group['programmes'] as $item) : ?>
-                                <li><?php echo yea_academy_menu_link($item); ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </section>
-                <?php endforeach; ?>
-                <?php yea_academy_footer_group(__('Organisation', 'yea-theme'), array('about'=>__('About YEA!', 'yea-theme'), 'team'=>__('Our team', 'yea-theme'), 'contact-2'=>__('Contact', 'yea-theme'))); ?>
-                <?php yea_academy_footer_group(__('Academy', 'yea-theme'), array('academy'=>__('Academy Login', 'yea-theme'), 'projects'=>__('All programmes', 'yea-theme'), 'yea-certificate-validator'=>__('Certificate validator', 'yea-theme'))); ?>
-                <?php yea_academy_footer_group(__('Resources', 'yea-theme'), array('blog'=>__('Blog', 'yea-theme'), 'latest-news'=>__('Latest news', 'yea-theme'), 'learning-resources'=>__('Learning resources', 'yea-theme'))); ?>
+            <nav class="yea-directory-grid" aria-label="<?php esc_attr_e('Footer navigation', 'yea-theme'); ?>">
+                <?php
+                yea_academy_footer_group(__('Programmes', 'yea-theme'), array('projects'=>__('All programmes', 'yea-theme'), 'academy'=>__('YEA! Academy', 'yea-theme'), 'yea-certificate-validator'=>__('Certificate validator', 'yea-theme')));
+                yea_academy_footer_group(__('Organisation', 'yea-theme'), array('about'=>__('About YEA!', 'yea-theme'), 'team'=>__('Our team', 'yea-theme'), 'blog'=>__('Latest news', 'yea-theme')));
+                yea_academy_footer_group(__('Contact', 'yea-theme'), array('contact-2'=>__('Contact YEA!', 'yea-theme'), 'be-a-volunteer'=>__('Volunteer', 'yea-theme')));
+                yea_academy_footer_group(__('Legal', 'yea-theme'), array('privacy-policy'=>__('Privacy Policy', 'yea-theme'), 'terms-and-conditions'=>__('Terms & Conditions', 'yea-theme'), 'cookie-policy'=>__('Cookie Policy', 'yea-theme')));
+                ?>
             </nav>
             <div class="yea-directory-bottom">
                 <div>
                     <p><?php echo esc_html(sprintf(__('© %s Young Entrepreneurs Albania', 'yea-theme'), wp_date('Y'))); ?></p>
                     <small><?php echo esc_html(get_theme_mod('yea_footer_text', __('Built for community, trust, and visible impact.', 'yea-theme'))); ?></small>
                 </div>
-                <nav aria-label="<?php esc_attr_e('Legal information', 'yea-theme'); ?>">
-                    <?php foreach (array('privacy-policy'=>__('Privacy Policy', 'yea-theme'), 'terms-and-conditions'=>__('Terms & Conditions', 'yea-theme'), 'cookie-policy'=>__('Cookie Policy', 'yea-theme')) as $slug => $label) :
-                        $url = yea_academy_page_url($slug);
-                        if (!$url) continue; ?>
-                        <a href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
-                    <?php endforeach; ?>
-                </nav>
+
             </div>
         </div>
     </footer>
@@ -2139,7 +2124,7 @@ function yea_enqueue_academy_directory_styles() {
 .yea-directory-brand p,.yea-directory-social p { font-size:.88rem;color:var(--muted);line-height:1.6; }
 .yea-directory-brand .footer-brand-logo img { max-width:152px;height:auto; }
 .yea-directory-social { max-width:420px; }
-.yea-directory-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); }
+.yea-directory-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr)); }
 .yea-directory-group { padding:22px 22px 22px 0;border-bottom:1px solid var(--line);min-width:0; }
 .yea-directory-group h3 { color:var(--primary-dark);font-family:"Bebas Neue",Montserrat,sans-serif;font-weight:400;font-size:1.4rem;margin:0 0 10px; }
 .yea-directory-group ul { list-style:none;padding:0;margin:0; }

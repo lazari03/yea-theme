@@ -148,3 +148,69 @@
 /* About-page banner colours: brand title and readable light text on the CTA. */
 .page-id-498 .editorial-header .wp-block-post-title { color: var(--primary-dark); }
 .page-id-498 .editorial-content .cta-band :is(.wp-block-heading, p) { color: #fff; }
+
+/* Editable homepage pattern */
+.yea-home-hero {
+  padding-block: var(--wp--preset--spacing--section, clamp(2.5rem, 6vw, 5rem));
+}
+
+.yea-home-hero .hero-grid {
+  align-items: center;
+}
+
+.yea-home-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wp--preset--spacing--regular, 1.5rem);
+  margin-block-start: var(--wp--preset--spacing--regular, 1.5rem);
+}
+
+.yea-home-hero-actions :is(.wp-block-buttons, .yea-home-secondary-link) { margin: 0; }
+.yea-home-secondary-link a { text-decoration: underline; text-underline-offset: .25em; }
+.yea-home-hero .yea-home-hero-photo { margin: 0; }
+.yea-home-hero-photo img { width: 100%; height: auto; display: block; border-radius: var(--radius); }
+
+.yea-home-partners {
+  padding-block: var(--wp--preset--spacing--regular, 1.5rem);
+  background: var(--wp--preset--color--card, #fff);
+  border-block-end: 1px solid var(--wp--preset--color--line, #e8edf2);
+}
+
+.yea-home-partners h2 {
+  color: var(--wp--preset--color--muted, #5b6472);
+  font: 650 var(--wp--preset--font-size--medium, 1rem)/1.4 Montserrat, sans-serif;
+  margin: 0 0 var(--wp--preset--spacing--regular, 1.5rem);
+  text-align: center;
+}
+
+.yea-home-logo-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wp--preset--spacing--compact, .75rem) clamp(1rem, 3vw, 2.5rem);
+}
+
+.yea-home-logo-row figure { width: clamp(72px, 9vw, 112px); margin: 0; }
+
+.yea-home-logo-row img {
+  display: block;
+  width: 100%;
+  height: 50px;
+  object-fit: contain;
+  filter: grayscale(1);
+}
+
+.yea-home-logo-row a:is(:hover, :focus-visible) img { filter: none; }
+
+.yea-home-impact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.yea-home-join-copy { min-width: 0; }
+#programs .section-head h2, #impact .section-head h2, #latest .section-head h2 {
+  font-size: var(--wp--preset--font-size--section-heading, clamp(2.2rem, 4vw, 3.6rem));
+}
+
+@media (max-width: 640px) {
+  .yea-home-hero-actions { gap: var(--wp--preset--spacing--compact, .75rem); }
+  .yea-home-impact-grid { grid-template-columns: minmax(0, 1fr); }
+}

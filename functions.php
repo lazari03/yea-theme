@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define theme version
-define('YEA_VERSION', '1.3.78');
+define('YEA_VERSION', '1.3.79');
 
 require_once get_template_directory() . '/inc/award-form-config.php';
 require_once get_template_directory() . '/inc/award-delivery.php';
@@ -1885,6 +1885,7 @@ CSS;
                 });
             });
             hoverViewport.addEventListener('change',function(){cancelHoverClose(); closePanel(false);});
+            if (header) header.addEventListener('yea:header-hide',function(){cancelHoverClose(); closePanel(false);});
             document.addEventListener('pointerdown',function(e){
                 if (!nav.contains(e.target)) { closePanel(false); if (viewport.matches) setMobile(false,false); }
             });

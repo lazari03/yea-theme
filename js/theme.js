@@ -27,16 +27,18 @@
             const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
             const currentScroll = Math.min(maxScroll, Math.max(0, window.scrollY));
             const delta = currentScroll - lastScroll;
-            const interacting = header.contains(document.activeElement) ||
-                header.classList.contains('menu-open') ||
-                header.querySelector('.yea-sector-nav [aria-expanded="true"], .wp-block-navigation__responsive-container.is-menu-open');
+            const focused = document.activeElement;
+            const keyboardFocus = header.contains(focused) && focused.matches(':focus-visible');
+            const menuOpen = header.classList.contains('menu-open') ||
+                header.querySelector('.yea-sector-nav.is-open, .wp-block-navigation__responsive-container.is-menu-open');
 
             header.classList.toggle('scrolled', currentScroll > 50);
-            if (currentScroll <= header.offsetHeight || interacting) {
+            if (currentScroll === 0 || keyboardFocus || menuOpen) {
                 header.classList.remove('yea-header-hidden');
                 lastScroll = currentScroll;
             } else if (Math.abs(delta) >= 8) {
                 header.classList.toggle('yea-header-hidden', delta > 0);
+                if (delta > 0) header.dispatchEvent(new Event('yea:header-hide'));
                 lastScroll = currentScroll;
             }
             ticking = false;

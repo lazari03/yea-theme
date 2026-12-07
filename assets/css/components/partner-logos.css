@@ -1,8 +1,11 @@
 /* Editable Gutenberg logo wall. Partners remain content, never theme data. */
 .logo-wall-grid {
   --partner-mark-height: 4rem;
-  display: flex;
-  gap: 0.5rem;
+  /* Gutenberg can emit its saved grid layout after the theme stylesheet. */
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  justify-content: start !important;
+  gap: clamp(0.5rem, 1.25vw, 1rem) !important;
   align-items: center;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -15,16 +18,21 @@
   background: var(--card, #fff);
   scrollbar-width: thin;
 }
+.logo-wall-grid.is-marquee-running { scrollbar-width: none; }
+.logo-wall-grid > [data-partner-repeat] { display: none; }
+.logo-wall-grid.is-marquee-running > [data-partner-repeat] {
+  display: flex;
+}
 .logo-wall-grid > .logo-wall-card {
   display: flex;
-  flex: 0 0 clamp(7rem, 13vw, 9rem);
+  flex: 0 0 clamp(7rem, 11vw, 9rem);
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-inline-size: 0;
   gap: 0.25rem;
   padding: 0.25rem;
-  margin: 0;
+  margin: 0 !important;
 }
 .logo-wall-grid:focus-visible,
 .logo-wall-card:focus-within {

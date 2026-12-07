@@ -28,18 +28,49 @@
                 strip.setAttribute('aria-label', text.label || 'Partner logos');
             }
 
+            const cards = [...strip.children].filter(card => card.classList.contains('logo-wall-card'));
+            if (!cards.length) {
+                toggle.remove();
+                return;
+            }
+            const repeats = cards.map(card => {
+                const repeat = card.cloneNode(true);
+                repeat.dataset.partnerRepeat = '';
+                repeat.setAttribute('aria-hidden', 'true');
+                [...repeat.children].forEach(child => child.setAttribute('inert', ''));
+                repeat.removeAttribute('id');
+                repeat.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+                return repeat;
+            });
+            strip.append(...repeats);
+
             let paused = false;
             let hovered = false;
-            let direction = 1;
+            let cycleWidth = 0;
             const inlineDirection = getComputedStyle(strip).direction === 'rtl' ? -1 : 1;
 
             function updateControls() {
-                const overflows = strip.scrollWidth > strip.clientWidth + 1;
+                const stripBounds = strip.getBoundingClientRect();
+                const lastCard = cards[cards.length - 1].getBoundingClientRect();
+                const position = strip.scrollLeft * inlineDirection;
+                const lastEdge = (inlineDirection === 1
+                    ? lastCard.right - stripBounds.left : stripBounds.right - lastCard.left);
+                const overflows = lastEdge + position > strip.clientWidth + 1;
+                const running = overflows && !paused && !reducedMotion.matches;
+                strip.classList.toggle('is-marquee-running', running);
                 strip.tabIndex = overflows ? 0 : -1;
                 toggle.hidden = !overflows || reducedMotion.matches;
                 toggle.textContent = paused
                     ? (text.play || 'Play logos')
                     : (text.pause || 'Pause logos');
+                cycleWidth = running
+                    ? Math.abs(repeats[0].getBoundingClientRect().left - cards[0].getBoundingClientRect().left)
+                    : 0;
+            }
+
+            function pause() {
+                paused = true;
+                updateControls();
             }
 
             toggle.addEventListener('click', () => {
@@ -52,24 +83,19 @@
             strip.addEventListener('pointerleave', () => {
                 hovered = false;
             });
-            strip.addEventListener('pointerdown', () => {
-                paused = true;
-                updateControls();
-            });
+            strip.addEventListener('pointerdown', pause);
+            strip.addEventListener('focusin', pause);
             new ResizeObserver(updateControls).observe(strip);
             reducedMotion.addEventListener('change', updateControls);
             updateControls();
 
             window.setInterval(() => {
-                if (toggle.hidden || paused || hovered || document.hidden ||
+                if (!cycleWidth || hovered || document.hidden ||
                     strip.contains(document.activeElement)) return;
 
-                const end = strip.scrollWidth - strip.clientWidth;
-                const position = strip.scrollLeft * inlineDirection;
-                if (position >= end - 1) direction = -1;
-                else if (position <= 1) direction = 1;
-                strip.scrollLeft += 2 * direction * inlineDirection;
-            }, 80);
+                const next = strip.scrollLeft * inlineDirection + 1;
+                strip.scrollLeft = (next % cycleWidth) * inlineDirection;
+            }, 32);
         });
     }
 

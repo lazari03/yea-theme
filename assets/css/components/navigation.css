@@ -80,20 +80,52 @@
   --yea-glass-outline: rgba(28, 101, 113, .18);
   --yea-glass-shadow: 0 18px 48px rgba(16, 56, 68, .18), 0 3px 10px rgba(16, 56, 68, .08);
   --yea-glass-highlight: inset 0 1px 0 var(--yea-glass-rim), inset 0 -1px 0 rgba(255, 255, 255, .46);
-  border-bottom: 1px solid var(--yea-glass-outline);
-  box-shadow: 0 5px 18px rgba(16, 56, 68, .08);
+  --yea-header-top: 0px;
+  --yea-header-gutter: clamp(12px, 4vw, 72px);
+  top: var(--yea-header-top);
+  padding-block: 10px 4px;
+  transition: transform 220ms ease, opacity 180ms ease;
 }
 
-.site-header.scrolled { box-shadow: 0 7px 22px rgba(16, 56, 68, .13); }
+.admin-bar .site-header { --yea-header-top: var(--wp-admin--admin-bar--height, 32px); }
 
-.site-header::before {
+.site-header.yea-header-hidden:not(:focus-within) {
+  transform: translateY(calc(-100% - var(--yea-header-top) - 12px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.site-header .header-inner {
+  position: relative;
+  width: min(1600px, calc(100% - var(--yea-header-gutter) * 2));
+  min-height: 70px;
+  padding-inline: clamp(12px, 1.6vw, 26px);
+  border-radius: 999px;
+}
+
+.site-header .header-inner::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
+  border: 1px solid var(--yea-glass-outline);
+  border-radius: inherit;
   pointer-events: none;
   background: var(--yea-glass-solid);
-  box-shadow: var(--yea-glass-highlight);
+  box-shadow: var(--yea-glass-highlight), 0 5px 18px rgba(16, 56, 68, .12);
+}
+
+.site-header.scrolled .header-inner::before {
+  box-shadow: var(--yea-glass-highlight), 0 7px 22px rgba(16, 56, 68, .16);
+}
+
+@media (max-width: 600px) {
+  .admin-bar .site-header { --yea-header-top: 0px; }
+  .site-header .header-inner { min-height: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header { transition: none; }
 }
 
 .site-header :is(.yea-sector-mainlink, .yea-sector-toggle, .yea-sector-mobile) { color: var(--yea-nav-ink); }
@@ -136,6 +168,7 @@
 
 @media (min-width: 1025px) {
   .site-header .yea-sector-main { gap: clamp(6px, 1vw, 16px); }
+  .site-header .yea-sector-top:has(.yea-academy-cta) { margin-inline-start: clamp(6px, 1vw, 16px); }
   .site-header .yea-sector-topline { border-radius: 999px; padding-inline: 8px; }
 
   .site-header .yea-sector-topline:is(:hover, :focus-within, :has([aria-expanded="true"])) {
@@ -144,7 +177,7 @@
   }
 
   .site-header .yea-sector-panel {
-    inset: 100% max(16px, calc((100% - var(--max) - 32px) / 2)) auto;
+    inset: 100% 0 auto;
     border: 1px solid var(--yea-glass-outline);
     border-radius: 24px;
     box-shadow: var(--yea-glass-highlight), var(--yea-glass-shadow);
@@ -165,9 +198,17 @@
 
   .site-header .yea-sector-nav .yea-sector-main {
     top: calc(100% + 6px);
-    left: 8px;
-    right: 8px;
+    left: 0;
+    right: 0;
     max-height: calc(100dvh - var(--yea-sector-header-height, 80px) - 14px);
+    border: 1px solid var(--yea-glass-outline);
+    border-radius: 20px;
+  }
+
+  .site-header .yea-mobile-drawer {
+    inset-inline: var(--yea-header-gutter);
+    height: calc(100dvh - var(--yea-header-height, 84px) - var(--yea-header-top) - 8px);
+    max-height: calc(100dvh - var(--yea-header-height, 84px) - var(--yea-header-top) - 8px);
     border: 1px solid var(--yea-glass-outline);
     border-radius: 20px;
   }
@@ -176,13 +217,13 @@
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .site-header::before {
+  .site-header .header-inner::before {
     background: linear-gradient(120deg, rgba(255, 255, 255, .83), rgba(230, 247, 250, .75));
     -webkit-backdrop-filter: blur(22px) saturate(150%);
     backdrop-filter: blur(22px) saturate(150%);
   }
 
-  .site-header.scrolled::before {
+  .site-header.scrolled .header-inner::before {
     background: linear-gradient(120deg, rgba(255, 255, 255, .92), rgba(230, 247, 250, .85));
   }
 
@@ -206,8 +247,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .site-header::before,
-  .site-header.scrolled::before,
+  .site-header .header-inner::before,
+  .site-header.scrolled .header-inner::before,
   .site-header .yea-sector-panel,
   .site-header .yea-sector-nav .yea-sector-main,
   .site-header .yea-mobile-drawer {

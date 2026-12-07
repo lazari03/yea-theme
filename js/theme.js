@@ -20,21 +20,32 @@
         const header = document.getElementById('header');
         if (!header) return;
 
-        let lastScroll = 0;
+        let lastScroll = Math.max(0, window.scrollY);
         let ticking = false;
 
         function updateHeader() {
-            const currentScroll = window.pageYOffset;
-            
-            if (currentScroll > 50) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
+            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            const currentScroll = Math.min(maxScroll, Math.max(0, window.scrollY));
+            const delta = currentScroll - lastScroll;
+            const interacting = header.contains(document.activeElement) ||
+                header.classList.contains('menu-open') ||
+                header.querySelector('.yea-sector-nav [aria-expanded="true"], .wp-block-navigation__responsive-container.is-menu-open');
+
+            header.classList.toggle('scrolled', currentScroll > 50);
+            if (currentScroll <= header.offsetHeight || interacting) {
+                header.classList.remove('yea-header-hidden');
+                lastScroll = currentScroll;
+            } else if (Math.abs(delta) >= 8) {
+                header.classList.toggle('yea-header-hidden', delta > 0);
+                lastScroll = currentScroll;
             }
-            
-            lastScroll = currentScroll;
             ticking = false;
         }
+
+        header.addEventListener('focusin', function() {
+            header.classList.remove('yea-header-hidden');
+        });
+        updateHeader();
 
         window.addEventListener('scroll', function() {
             if (!ticking) {

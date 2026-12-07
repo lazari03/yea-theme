@@ -71,6 +71,9 @@
   .site-header .wp-block-navigation__responsive-container-open { align-self: center; margin: 0; display: inline-flex; align-items: center; justify-content: center; }
 }
 
+/* The WordPress template-part wrapper ends before the page content. */
+.wp-site-blocks > .wp-block-template-part:has(> .site-header) { display: contents; }
+
 /* Light teal glass with opaque fallbacks for the sticky header and menus. */
 .site-header {
   --yea-nav-ink: #14313b;
@@ -105,7 +108,7 @@
 
 .admin-bar .site-header { --yea-header-top: var(--wp-admin--admin-bar--height, 32px); }
 
-.site-header.yea-header-hidden:not(:focus-within) {
+.site-header.yea-header-hidden {
   transform: translateY(calc(-100% - var(--yea-header-top) - 12px));
   opacity: 0;
   pointer-events: none;

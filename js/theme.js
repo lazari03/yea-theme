@@ -10,8 +10,68 @@
     document.addEventListener('DOMContentLoaded', function() {
         initHeaderScroll();
         initCounterAnimation();
+        initPartnerStrips();
         // Keep page content steady: decorative tilt and parallax are disabled.
     });
+
+    function initPartnerStrips() {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        document.querySelectorAll('.logo-wall-grid').forEach(strip => {
+            const text = window.yeaPartnerStrip || {};
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'partner-strip-toggle';
+            strip.after(toggle);
+            if (!strip.hasAttribute('aria-label')) {
+                strip.setAttribute('role', 'region');
+                strip.setAttribute('aria-label', text.label || 'Partner logos');
+            }
+
+            let paused = false;
+            let hovered = false;
+            let direction = 1;
+            const inlineDirection = getComputedStyle(strip).direction === 'rtl' ? -1 : 1;
+
+            function updateControls() {
+                const overflows = strip.scrollWidth > strip.clientWidth + 1;
+                strip.tabIndex = overflows ? 0 : -1;
+                toggle.hidden = !overflows || reducedMotion.matches;
+                toggle.textContent = paused
+                    ? (text.play || 'Play logos')
+                    : (text.pause || 'Pause logos');
+            }
+
+            toggle.addEventListener('click', () => {
+                paused = !paused;
+                updateControls();
+            });
+            strip.addEventListener('pointerenter', event => {
+                hovered = event.pointerType !== 'touch';
+            });
+            strip.addEventListener('pointerleave', () => {
+                hovered = false;
+            });
+            strip.addEventListener('pointerdown', () => {
+                paused = true;
+                updateControls();
+            });
+            new ResizeObserver(updateControls).observe(strip);
+            reducedMotion.addEventListener('change', updateControls);
+            updateControls();
+
+            window.setInterval(() => {
+                if (toggle.hidden || paused || hovered || document.hidden ||
+                    strip.contains(document.activeElement)) return;
+
+                const end = strip.scrollWidth - strip.clientWidth;
+                const position = strip.scrollLeft * inlineDirection;
+                if (position >= end - 1) direction = -1;
+                else if (position <= 1) direction = 1;
+                strip.scrollLeft += 2 * direction * inlineDirection;
+            }, 80);
+        });
+    }
 
     /**
      * Header scroll effect

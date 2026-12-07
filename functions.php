@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define theme version
-define('YEA_VERSION', '1.3.80');
+define('YEA_VERSION', '1.3.81');
 
 require_once get_template_directory() . '/inc/award-form-config.php';
 require_once get_template_directory() . '/inc/award-delivery.php';
@@ -86,6 +86,11 @@ function yea_enqueue_scripts() {
     // Theme scripts
     wp_enqueue_script('yea-editorial', get_template_directory_uri() . '/js/editorial.js', array(), YEA_VERSION, true);
     wp_enqueue_script('yea-theme', get_template_directory_uri() . '/js/theme.js', array(), YEA_VERSION, true);
+    wp_localize_script('yea-theme', 'yeaPartnerStrip', array(
+        'label' => __('Partner logos', 'yea-theme'),
+        'play' => __('Play logos', 'yea-theme'),
+        'pause' => __('Pause logos', 'yea-theme'),
+    ));
     
     // Pass theme options to JavaScript
     wp_localize_script('yea-theme', 'yeaOptions', array(

@@ -79,3 +79,27 @@ $course->post_status='draft';
 check(!YEA_JSON_Languages::course_sources($course),'Exclude unpublished courses');
 foreach(glob($root.'/yea-i18n/*') as $file){unlink($file);}rmdir($root.'/yea-i18n');rmdir($root);
 echo "Offline JSON language checks passed.\n";
+
+function is_embed(){return false;}
+function is_404(){return false;}
+function is_trackback(){return false;}
+function is_customize_preview(){return false;}
+function wp_is_json_request(){return false;}
+function wp_doing_ajax(){return false;}
+$query=[];
+$_SERVER['REQUEST_METHOD']='GET';
+$_SERVER['REQUEST_URI']='/academy/?yac=details&course=4642';
+foreach (['17.118.208.0'=>'sq','17.118.211.255'=>'sq','2.16.16.0'=>'de','1.178.10.255'=>'de',
+    '2001:470:181::'=>'sq','2001:470:26b::'=>'de','2001:418:144d::'=>'de',
+    '::ffff:2.16.16.0'=>'de','8.8.8.8'=>'en',''=>'en','invalid'=>'en'] as $ip=>$expected) {
+    $_SERVER['REMOTE_ADDR']=$ip;
+    check(YEA_JSON_Languages::entry_url()==="https://yea.test/$expected/academy/?yac=details&course=4642","Geo $ip");
+}
+$_COOKIE['yea_language']='sq';
+check(YEA_JSON_Languages::entry_url()==='https://yea.test/sq/academy/?yac=details&course=4642','manual preference');
+$_SERVER['REQUEST_URI']='/de/academy/';
+check(!YEA_JSON_Languages::entry_url(),'explicit URL wins');
+$_SERVER['REQUEST_URI']='/';
+$_SERVER['REQUEST_METHOD']='POST';
+check(!YEA_JSON_Languages::entry_url(),'never redirect submissions');
+echo "Country routing passed.\n";

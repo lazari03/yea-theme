@@ -63,5 +63,19 @@ $blog=YEA_JSON_Languages::blog_sources((object)['post_excerpt'=>'']);
 foreach(['Ideas & teamwork','May 20, 2023','Generated preview…','Latest News','Youth exchange'] as $label){
     check(isset($blog[YEA_JSON_Languages::key($label)]),'Missing blog translation source '.$label);
 }
+function shortcode_exists($name){return $name==='yea_academy_portal';}
+function do_shortcode($shortcode){
+    check($_GET===['yac'=>'details','course'=>'4661'],'Only request the course detail view');
+    return '<div class="yac-detail-hero"><a>Join course</a></div><div class="yac-detail-text"><p>Course outline</p><form>Private registration</form></div><nav>Personal menu</nav>';
+}
+$_GET=['s'=>'original'];
+$course=(object)['post_status'=>'publish','post_title'=>'Course title','post_excerpt'=>'Course summary','post_content'=>'<p>Course body</p>','ID'=>4661];
+$copy=YEA_JSON_Languages::course_sources($course);
+foreach(['Course title','Course summary','Course body','Course outline','Join course'] as $source){
+    check(isset($copy[YEA_JSON_Languages::key($source)]),'Course source '.$source);
+}
+check(count($copy)===5 && $_GET===['s'=>'original'],'Keep private text out and restore request');
+$course->post_status='draft';
+check(!YEA_JSON_Languages::course_sources($course),'Exclude unpublished courses');
 foreach(glob($root.'/yea-i18n/*') as $file){unlink($file);}rmdir($root.'/yea-i18n');rmdir($root);
 echo "Offline JSON language checks passed.\n";

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YEA JSON Languages
  * Description: Persistent JSON translations for Albanian, English and German, with an offline translation editor.
- * Version: 0.3.1
+ * Version: 0.3.2
  * Requires PHP: 8.1
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -179,6 +179,31 @@ final class YEA_JSON_Languages {
         }
         return $sources;
     }
+    // The Academy shortcode normally renders only the first page of cards.
+    public static function course_sources( $course ) {
+        if ( 'publish' !== $course->post_status || ! empty( $course->post_password ) ) { return array(); }
+        $sources = self::sources( '<h2>' . $course->post_title . '</h2><p>' . $course->post_excerpt . '</p>' . $course->post_content );
+        if ( ! shortcode_exists( 'yea_academy_portal' ) ) { return $sources; }
+
+        // Only scan public course copy. Exclude account menus, forms and enrolment records.
+        $original = $_GET;
+        try {
+            $_GET = array( 'yac' => 'details', 'course' => (string) $course->ID );
+            $html = do_shortcode( '[yea_academy_portal]' );
+        } finally {
+            $_GET = $original;
+        }
+        if ( ! trim( $html ) ) { return $sources; }
+        $dom = self::dom( $html );
+        $xpath = new DOMXPath( $dom );
+        foreach ( $xpath->query( '//form|//script|//nav|//*[@translate="no"]' ) as $node ) {
+            $node->parentNode->removeChild( $node );
+        }
+        foreach ( $xpath->query( '//*[contains(concat(" ",normalize-space(@class)," ")," yac-detail-hero ") or contains(concat(" ",normalize-space(@class)," ")," yac-detail-text ")]' ) as $section ) {
+            $sources += self::sources( $dom->saveHTML( $section ) );
+        }
+        return $sources;
+    }
     public static function scan() {
         $sources = array();
         $previous_post = $GLOBALS['post'] ?? null;
@@ -204,6 +229,10 @@ final class YEA_JSON_Languages {
         }
         $ui = json_decode( file_get_contents( __DIR__ . '/locales/source.json' ), true );
         foreach ( $ui as $text ) { $sources[ self::key( $text ) ] = $text; }
+        if ( post_type_exists( 'yea_course' ) ) {
+            $courses = get_posts( array( 'post_type' => 'yea_course', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC' ) );
+            foreach ( $courses as $course ) { $sources += self::course_sources( $course ); }
+        }
         update_option( 'yea_i18n_sources', $sources, false );
         delete_option( 'yea_i18n_rescan' );
         return count( $sources );

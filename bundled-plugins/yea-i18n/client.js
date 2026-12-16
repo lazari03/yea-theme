@@ -31,3 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest?.('.yea-language-switcher a[hreflang]');
+  if (link && ['sq', 'de', 'en'].includes(link.hreflang)) {
+    document.cookie = 'yea_language=' + link.hreflang + '; Path=/; Max-Age=15552000; SameSite=Lax; Secure';
+  }
+});

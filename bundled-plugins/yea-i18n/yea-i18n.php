@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YEA JSON Languages
  * Description: Persistent JSON translations for Albanian, English and German, with an offline translation editor.
- * Version: 0.3.2
+ * Version: 0.4.0
  * Requires PHP: 8.1
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -237,8 +237,70 @@ final class YEA_JSON_Languages {
         delete_option( 'yea_i18n_rescan' );
         return count( $sources );
     }
+    // DB-IP Lite (CC BY 4.0), @ip-location-db/dbip-country 2.3.2026060120.
+    // tests/build-country.py retains only AL, AT and DE as fixed-width hex ranges.
+    public static function ip_language( $ip ) {
+        $packed = is_string( $ip ) ? @inet_pton( $ip ) : false;
+        if ( ! $packed ) { return 'en'; }
+        if ( substr( $packed, 0, 12 ) === str_repeat( chr( 0 ), 10 ) . "\xff\xff" ) {
+            $packed = substr( $packed, 12 );
+        }
+        $key = bin2hex( $packed );
+        $width = strlen( $key );
+        $size = 2 * $width + 3;
+        $path = __DIR__ . ( 8 === $width ? '/country4.txt' : '/country6.txt' );
+        if ( ! is_readable( $path ) ) { return 'en'; }
+        $file = fopen( $path, 'rb' );
+        if ( ! $file ) { return 'en'; }
+        try {
+            $low = 0;
+            $high = intdiv( filesize( $path ), $size ) - 1;
+            while ( $low <= $high ) {
+                $mid = intdiv( $low + $high, 2 );
+                if ( fseek( $file, $mid * $size ) ) { break; }
+                $row = fread( $file, $size );
+                if ( strlen( $row ) !== $size ) { break; }
+                if ( strcmp( $key, substr( $row, 0, $width ) ) < 0 ) {
+                    $high = $mid - 1;
+                } elseif ( strcmp( $key, substr( $row, $width, $width ) ) > 0 ) {
+                    $low = $mid + 1;
+                } else {
+                    $code = substr( $row, -3, 2 );
+                    return isset( self::LANGS[ $code ] ) ? $code : 'en';
+                }
+            }
+        } finally {
+            fclose( $file );
+        }
+        return 'en';
+    }
+
+    public static function entry_url() {
+        $uri = wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' );
+        if ( ! in_array( $_SERVER['REQUEST_METHOD'] ?? '', array( 'GET', 'HEAD' ), true )
+            || get_query_var( 'yea_lang' ) || isset( $_GET['yea_lang'] )
+            || preg_match( '~^/(sq|de|en)(/|\?|$)~i', $uri )
+            || is_404() || is_embed() || is_trackback() || is_customize_preview()
+            || wp_is_json_request() || wp_doing_ajax() || isset( $_GET['_wpnonce'] )
+            || isset( $_GET['rest_route'] ) || isset( $_GET['sitemap'] ) ) { return ''; }
+        $lang = $_COOKIE['yea_language'] ?? '';
+        if ( ! is_string( $lang ) || ! isset( self::LANGS[ $lang ] ) ) {
+            $ip = is_callable( array( \Automattic\Jetpack\IP\Utils::class, 'get_ip' ) )
+                ? \Automattic\Jetpack\IP\Utils::get_ip() : '';
+            $lang = self::ip_language( $ip ?: ( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+        }
+        $target = self::current_url( $lang );
+        return $target === $uri ? '' : $target;
+    }
+
     public static function start() {
         if ( ! self::active() || is_admin() || is_feed() || is_preview() || is_user_logged_in() && current_user_can( 'edit_posts' ) && isset( $_GET['elementor-preview'] ) ) { return; }
+        $target = self::entry_url();
+        if ( $target ) {
+            nocache_headers();
+            header( 'Cache-Control: private, no-store, max-age=0' );
+            if ( wp_safe_redirect( $target, 302, 'YEA Languages' ) ) { exit; }
+        }
         ob_start( array( __CLASS__, 'render' ) );
     }
     public static function render( $html ) {
@@ -281,6 +343,9 @@ final class YEA_JSON_Languages {
                 if ( $lang === $code ) { $a->setAttribute( 'aria-current', 'page' ); }
                 $links->appendChild( $a );
             }
+            $credit = $dom->createElement( 'a', 'DB-IP' );
+            $credit->setAttribute( 'href', 'https://db-ip.com/' );
+            $links->appendChild( $credit );
             $switcher->appendChild( $links );
             if ( $nav && str_contains( $nav->getAttribute( 'class' ), 'yea-sector-nav' ) ) {
                 $nav->appendChild( $switcher );
@@ -295,7 +360,7 @@ final class YEA_JSON_Languages {
         $sources = json_decode( file_get_contents( __DIR__ . '/locales/source.json' ), true );
         $strings = array();
         foreach ( $sources as $text ) { $strings[ $text ] = self::t( $text ); }
-        wp_register_script( 'yea-json-i18n', plugins_url( 'client.js', __FILE__ ), array(), '0.3.0', false );
+        wp_register_script( 'yea-json-i18n', plugins_url( 'client.js', __FILE__ ), array(), '0.4.0', false );
         wp_enqueue_script( 'yea-json-i18n' );
         wp_add_inline_script( 'yea-json-i18n', 'window.yeaTranslations=' . wp_json_encode( $strings, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
     }
@@ -311,7 +376,13 @@ final class YEA_JSON_Languages {
     public static function status() {
         $sources = get_option( 'yea_i18n_sources', array() ); $counts = array();
         foreach ( self::LANGS as $lang => $name ) { $counts[ $lang ] = count( array_intersect_key( self::catalog( $lang ), $sources ) ); }
-        return array( 'enabled' => self::active(), 'sources' => count( $sources ), 'translated' => $counts, 'mode' => 'offline', 'needs_rescan' => (bool) get_option( 'yea_i18n_rescan', false ) );
+        return array(
+            'jetpack_ip' => is_callable( array( \Automattic\Jetpack\IP\Utils::class, 'get_ip' ) ),
+            'routing_checks' => array_map( array( __CLASS__, 'ip_language' ), array(
+                'AL' => '17.118.208.0', 'AT' => '2.16.16.0', 'DE' => '1.178.10.255',
+                'AL6' => '2001:470:181::', 'AT6' => '2001:470:26b::', 'DE6' => '2001:418:144d::', 'other' => '8.8.8.8',
+            ) ),
+            'enabled' => self::active(), 'sources' => count( $sources ), 'translated' => $counts, 'mode' => 'offline', 'needs_rescan' => (bool) get_option( 'yea_i18n_rescan', false ) );
     }
     public static function routes() {
         $permission = function () { return current_user_can( 'manage_options' ); };

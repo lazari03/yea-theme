@@ -54,5 +54,14 @@ foreach(['sq','en','de'] as $code){
 }
 $query=[];
 check(YEA_JSON_Languages::lang()==='sq','Albanian default');
+function get_the_title($post){return 'Ideas &#038; teamwork';}
+function get_the_date($format,$post){return 'May 20, 2023';}
+function get_the_excerpt($post){return 'Generated preview&#8230;';}
+function apply_filters($filter,$value){return '<p>'.$value.'</p>';}
+function get_the_terms($post,$taxonomy){return [(object)['name'=>$taxonomy==='category'?'Latest News':'Youth exchange']];}
+$blog=YEA_JSON_Languages::blog_sources((object)['post_excerpt'=>'']);
+foreach(['Ideas & teamwork','May 20, 2023','Generated preview…','Latest News','Youth exchange'] as $label){
+    check(isset($blog[YEA_JSON_Languages::key($label)]),'Missing blog translation source '.$label);
+}
 foreach(glob($root.'/yea-i18n/*') as $file){unlink($file);}rmdir($root.'/yea-i18n');rmdir($root);
 echo "Offline JSON language checks passed.\n";

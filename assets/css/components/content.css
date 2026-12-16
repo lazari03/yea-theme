@@ -148,3 +148,69 @@
 /* About-page banner colours: brand title and readable light text on the CTA. */
 .page-id-498 .editorial-header .wp-block-post-title { color: var(--primary-dark); }
 .page-id-498 .editorial-content .cta-band :is(.wp-block-heading, p) { color: #fff; }
+
+/* Programme pages use native links and disclosures, also without JavaScript. */
+.yea-tech-roadmap {
+  list-style: none;
+  padding-inline-start: 0;
+  counter-reset: activity;
+}
+.yea-tech-roadmap > li {
+  position: relative;
+  counter-increment: activity;
+  padding: .5rem 1rem 1.5rem 4rem;
+  overflow-wrap: anywhere;
+}
+.yea-tech-roadmap > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 2rem auto -1rem 1.43rem;
+  border-left: 2px solid #9bcac9;
+}
+.yea-tech-roadmap > li > a {
+  font-size: 1.15em;
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+.yea-tech-roadmap > li > a::before {
+  content: counter(activity, decimal-leading-zero);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #105861;
+  color: white;
+  font-size: 1rem;
+}
+.yea-tech-roadmap a:is(:hover, :focus-visible)::before {
+  outline: 3px solid #358c9d;
+  outline-offset: 3px;
+}
+.yea-tech-roadmap li > p { margin: .4rem 0 0; }
+.yea-subjects {
+  columns: 2 18rem;
+  column-gap: 2rem;
+  padding-inline-start: 1.4rem;
+}
+.yea-subjects > li { break-inside: avoid; padding-block: .35rem; }
+.yea-subjects > li::marker { color: #16717b; }
+#orari { scroll-margin-top: 8rem; }
+.wpcf7 .yea-rules {
+  padding: 1rem;
+  border: 1px solid #358c9d;
+  border-radius: .75rem;
+  grid-column: 1 / -1;
+}
+.wpcf7 .yea-rules summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: .5rem;
+}
+.wpcf7 .yea-rules summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: .25rem;
+}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YEA JSON Languages
  * Description: Persistent JSON translations for Albanian, English and German, with an offline translation editor.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Requires PHP: 8.1
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -17,6 +17,8 @@ final class YEA_JSON_Languages {
         wp_clear_scheduled_hook( 'yea_i18n_tick' );
         add_action( 'save_post', function ( $id ) { if ( ! wp_is_post_revision( $id ) && 'publish' === get_post_status( $id ) ) { update_option( 'yea_i18n_rescan', true, false ); } } );
         add_filter( 'query_vars', function ( $vars ) { $vars[] = 'yea_lang'; return $vars; } );
+        add_filter( 'request', array( __CLASS__, 'front_page' ) );
+        add_filter( 'redirect_canonical', array( __CLASS__, 'canonical' ), 10, 2 );
         add_filter( 'rewrite_rules_array', array( __CLASS__, 'rules' ) );
         add_action( 'template_redirect', array( __CLASS__, 'start' ), 0 );
         add_filter( 'language_attributes', function ( $attrs ) { return self::active() ? 'lang="' . esc_attr( self::lang() ) . '"' : $attrs; } );
@@ -25,6 +27,7 @@ final class YEA_JSON_Languages {
 
     }
     public static function request_language() {
+        if ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST ) { return self::lang(); }
         $lang = sanitize_key( $_SERVER['HTTP_X_YEA_LANGUAGE'] ?? '' );
         if ( isset( self::LANGS[ $lang ] ) ) { return $lang; }
         $path = wp_parse_url( wp_get_referer() ?: '', PHP_URL_PATH );
@@ -39,7 +42,7 @@ final class YEA_JSON_Languages {
         $response->set_data( $data ); return $response;
     }
     public static function form_properties( $properties, $form ) {
-        if ( ! self::active() || is_admin() ) { return $properties; }
+        if ( ! self::active() || is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST && current_user_can( 'manage_options' ) ) ) { return $properties; }
         $lang = self::request_language();
         // Translate templates before mail-tags are replaced with personal information.
         foreach ( array( 'subject', 'body' ) as $field ) { if ( ! empty( $properties['mail_2'][ $field ] ) ) { $properties['mail_2'][ $field ] = 'body' === $field && ! empty( $properties['mail_2']['use_html'] ) ? self::fragment( $properties['mail_2'][ $field ], $lang ) : self::t( $properties['mail_2'][ $field ], array(), $lang ); } }
@@ -48,9 +51,24 @@ final class YEA_JSON_Languages {
     }
     public static function lang() {
         $lang = get_query_var( 'yea_lang', '' );
+        if ( ! is_string( $lang ) ) { return 'sq'; }
         return isset( self::LANGS[ $lang ] ) ? $lang : 'sq';
     }
     public static function active() { return (bool) get_option( 'yea_i18n_enabled', false ); }
+    public static function front_page( $query ) {
+        // A language query variable alone prevents WordPress from selecting the static front page.
+        if ( self::active() && isset( $query['yea_lang'] ) && is_string( $query['yea_lang'] ) && isset( self::LANGS[ $query['yea_lang'] ] )
+            && ! array_filter( array_diff_key( $query, array( 'yea_lang' => true ) ) )
+            && 'page' === get_option( 'show_on_front' ) && get_option( 'page_on_front' ) ) {
+            $query['page_id'] = (int) get_option( 'page_on_front' );
+        }
+        return $query;
+    }
+    public static function canonical( $redirect, $requested ) {
+        if ( ! $redirect || ! self::active() || ! get_query_var( 'yea_lang' ) ) { return $redirect; }
+        $target = self::url( remove_query_arg( 'yea_lang', $redirect ), self::lang() );
+        return $target === $requested ? false : $target;
+    }
     public static function rules( $rules ) {
         $localized = array( '^(sq|en|de)/?$' => 'index.php?yea_lang=$matches[1]' );
         foreach ( $rules as $pattern => $target ) {
@@ -87,7 +105,7 @@ final class YEA_JSON_Languages {
             foreach ( $entries as $key => $value ) { if ( '' === trim( $value ) ) { unset( $data[ $key ] ); } else { $data[ $key ] = $value; } }
             $tmp = tempnam( dirname( $file ), 'catalog-' );
             if ( false === file_put_contents( $tmp, wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) ) || ! rename( $tmp, $file ) ) { throw new RuntimeException( 'Cannot save catalog' ); }
-            self::$catalogs[ $lang ] = $data;
+            unset( self::$catalogs[ $lang ] );
         } finally { flock( $lock, LOCK_UN ); fclose( $lock ); }
     }
     public static function key( $text ) { return hash( 'sha256', trim( preg_replace( '/\s+/u', ' ', $text ) ) ); }
@@ -99,6 +117,7 @@ final class YEA_JSON_Languages {
         return $value;
     }
     public static function url( $url, $lang ) {
+        if ( ! is_string( $url ) || '' === $url || ! preg_match( '~^(?:/|https?://)~i', $url ) ) { return $url; }
         $home = wp_parse_url( home_url( '/' ) );
         $parts = wp_parse_url( $url );
         if ( false === $parts || ( isset( $parts['host'] ) && strtolower( $parts['host'] ) !== strtolower( $home['host'] ) ) || preg_match( '~^(#|\?|[a-z][a-z0-9+.-]*:(?!//))~i', $url ) ) { return $url; }
@@ -184,16 +203,40 @@ final class YEA_JSON_Languages {
         foreach ( $xpath->query( '//*[@placeholder or @aria-label or @alt or @title or self::optgroup[@label]]' ) as $node ) { foreach ( array( 'placeholder', 'aria-label', 'alt', 'title', 'label' ) as $attr ) { if ( $node->hasAttribute( $attr ) ) { $node->setAttribute( $attr, self::t( $node->getAttribute( $attr ), array(), $lang ) ); } } }
         foreach ( $xpath->query( '//a[@href and not(ancestor::*[@id="wpadminbar"])]' ) as $a ) { $a->setAttribute( 'href', self::url( $a->getAttribute( 'href' ), $lang ) ); }
         foreach ( $xpath->query( '//form[@method="get" or @method="GET"][@action]' ) as $form ) { $form->setAttribute( 'action', self::url( $form->getAttribute( 'action' ), $lang ) ); }
-        foreach ( $xpath->query( '//title|//meta[@name="description" or @property="og:title" or @property="og:description"]' ) as $node ) { if ( $node->nodeName === 'title' ) { $node->nodeValue = self::t( $node->textContent ); } else { $node->setAttribute( 'content', self::t( $node->getAttribute( 'content' ) ) ); } }
+        foreach ( $xpath->query( '//title|//meta[@name="description" or @property="og:title" or @property="og:description"]' ) as $node ) { if ( $node->nodeName === 'title' ) { $title = self::t( $node->textContent );
+            if ( $title === $node->textContent ) {
+                $title = implode( '', array_map( static function ( $piece ) { return trim( $piece ) ? self::t( $piece ) : $piece; }, preg_split( '/( [–—|] )/u', $title, -1, PREG_SPLIT_DELIM_CAPTURE ) ) );
+            }
+            $node->textContent = $title; } else { $node->setAttribute( 'content', self::t( $node->getAttribute( 'content' ) ) ); } }
         foreach ( $xpath->query( '//link[@rel="canonical"]|//meta[@property="og:url"]' ) as $node ) { $attr = $node->nodeName === 'link' ? 'href' : 'content'; $node->setAttribute( $attr, self::url( $node->getAttribute( $attr ), $lang ) ); }
         foreach ( $xpath->query( '//*[@data-project-filter]' ) as $button ) { $button->setAttribute( 'data-project-filter-label', self::t( $button->getAttribute( 'data-project-filter' ) ) ); }
         foreach ( $xpath->query( '//*[@data-step-title]' ) as $step ) { $step->setAttribute( 'data-step-title', self::t( $step->getAttribute( 'data-step-title' ) ) ); }
         foreach ( $xpath->query( '//input[@type="submit" or @type="button" or @type="reset"][@value]' ) as $node ) { $node->setAttribute( 'value', self::t( $node->getAttribute( 'value' ) ) ); }
-        $nav = $xpath->query( '//header//nav' )->item( 0 );
-        if ( $nav ) {
-            $links = $dom->createElement( 'span' ); $links->setAttribute( 'class', 'yea-language-switcher' ); $links->setAttribute( 'translate', 'no' );
-            foreach ( self::LANGS as $code => $name ) { $a = $dom->createElement( 'a', $name ); $a->setAttribute( 'href', self::url( home_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) ), $code ) ); $a->setAttribute( 'hreflang', $code ); if ( $lang === $code ) { $a->setAttribute( 'aria-current', 'true' ); } $links->appendChild( $a ); }
-            $nav->appendChild( $links );
+        $header = $xpath->query( '//header[@id="header"]|//header[.//nav]' )->item( 0 );
+        if ( $header ) {
+            $nav = $xpath->query( './/nav', $header )->item( 0 );
+            $switcher = $dom->createElement( 'details' );
+            $switcher->setAttribute( 'class', 'yea-language-switcher' );
+            $switcher->setAttribute( 'translate', 'no' );
+            $summary = $dom->createElement( 'summary', strtoupper( $lang ) );
+            $labels = array( 'sq' => 'Zgjidh gjuhën', 'en' => 'Choose language', 'de' => 'Sprache wählen' );
+            $summary->setAttribute( 'aria-label', $labels[ $lang ] . ' · ' . self::LANGS[ $lang ] );
+            $switcher->appendChild( $summary );
+            $links = $dom->createElement( 'div' );
+            foreach ( self::LANGS as $code => $name ) {
+                $a = $dom->createElement( 'a', $name );
+                $a->setAttribute( 'href', self::current_url( $code ) );
+                $a->setAttribute( 'hreflang', $code );
+                $a->setAttribute( 'lang', $code );
+                if ( $lang === $code ) { $a->setAttribute( 'aria-current', 'page' ); }
+                $links->appendChild( $a );
+            }
+            $switcher->appendChild( $links );
+            if ( $nav && str_contains( $nav->getAttribute( 'class' ), 'yea-sector-nav' ) ) {
+                $nav->appendChild( $switcher );
+            } elseif ( $nav ) {
+                $nav->parentNode->insertBefore( $switcher, $nav );
+            } else { $header->appendChild( $switcher ); }
         }
         return preg_replace( '/<\?xml[^>]*>/', '', $dom->saveHTML() );
     }
@@ -202,14 +245,18 @@ final class YEA_JSON_Languages {
         $sources = json_decode( file_get_contents( __DIR__ . '/locales/source.json' ), true );
         $strings = array();
         foreach ( $sources as $text ) { $strings[ $text ] = self::t( $text ); }
-        wp_register_script( 'yea-json-i18n', plugins_url( 'client.js', __FILE__ ), array(), '0.1.0', false );
+        wp_register_script( 'yea-json-i18n', plugins_url( 'client.js', __FILE__ ), array(), '0.3.0', false );
         wp_enqueue_script( 'yea-json-i18n' );
         wp_add_inline_script( 'yea-json-i18n', 'window.yeaTranslations=' . wp_json_encode( $strings, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
     }
+    private static function current_url( $lang ) {
+        $uri = '/' . ltrim( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ), '/' );
+        return self::url( remove_query_arg( 'yea_lang', $uri ), $lang );
+    }
     public static function head() {
         if ( ! self::active() ) { return; }
-        foreach ( self::LANGS as $code => $name ) { echo '<link rel="alternate" hreflang="' . esc_attr( $code ) . '" href="' . esc_url( self::url( home_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) ), $code ) ) . '">'; }
-        echo '<style>.yea-language-switcher{display:inline-flex;gap:.6rem;align-items:center;font:600 .75rem/1.4 sans-serif;margin-inline-start:1rem}.yea-language-switcher a{padding:.35rem .2rem}.yea-language-switcher [aria-current]{text-decoration:underline;text-underline-offset:.3rem}@media(max-width:1100px){.yea-language-switcher{margin-inline-start:0}}</style>';
+        foreach ( self::LANGS as $code => $name ) { echo '<link rel="alternate" hreflang="' . esc_attr( $code ) . '" href="' . esc_url( self::current_url( $code ) ) . '">'; }
+        wp_enqueue_style( 'yea-language-switcher', plugins_url( 'switcher.css', __FILE__ ), array(), '0.3.0' );
     }
     public static function status() {
         $sources = get_option( 'yea_i18n_sources', array() ); $counts = array();

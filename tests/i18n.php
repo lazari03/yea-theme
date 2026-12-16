@@ -35,5 +35,24 @@ check($xpath->query('//div')->item(0)->textContent==='Hello','Explicit translati
 check(str_contains($output,'const label="Hello";'),'Inline JavaScript untouched');
 check(!str_contains($output,'<?xml'),'Temporary encoding declaration removed');
 check(!str_contains(file_get_contents(__DIR__.'/../bundled-plugins/yea-i18n/yea-i18n.php'),'wp_ai_client_prompt'),'Offline mode contains no AI provider calls');
+// Routing and switcher tests
+function remove_query_arg($name,$url){return $url;}
+$options=['yea_i18n_enabled'=>true,'show_on_front'=>'page','page_on_front'=>2270];
+check(YEA_JSON_Languages::front_page(['yea_lang'=>'en'])['page_id']===2270,'Localized front page');
+check(!isset(YEA_JSON_Languages::front_page(['yea_lang'=>'de','s'=>'Test'])['page_id']),'Localized search');
+check(!YEA_JSON_Languages::canonical('https://yea.test/about/','https://yea.test/de/about/'),'No canonical loop');
+$_SERVER['REQUEST_URI']='/de/about/?q=1&x=2';
+foreach(['sq','en','de'] as $code){
+    $query['yea_lang']=$code;
+    $page=YEA_JSON_Languages::render('<html><body><header id="header"><nav class="yea-sector-nav"></nav></header><a href="/about/">About</a></body></html>');
+    $test=new DOMDocument();
+    @$test->loadHTML($page);
+    $xp=new DOMXPath($test);
+    check($xp->query('//details//a[@hreflang]')->length===3,'Three language links');
+    check($xp->query('//details//a[@aria-current="page"]')->item(0)->getAttribute('href')==="https://yea.test/$code/about/?q=1&x=2",'Keep current page and query');
+    check($xp->query('//body/a')->item(0)->getAttribute('href')==="https://yea.test/$code/about/",'Keep language on navigation');
+}
+$query=[];
+check(YEA_JSON_Languages::lang()==='sq','Albanian default');
 foreach(glob($root.'/yea-i18n/*') as $file){unlink($file);}rmdir($root.'/yea-i18n');rmdir($root);
 echo "Offline JSON language checks passed.\n";

@@ -1,0 +1,48 @@
+.site-header .yea-language-switcher, header .yea-language-switcher {
+    position: relative;
+    flex: none;
+    margin: 0 0 0 clamp(.25rem, 1vw, 1rem);
+    color: #153c44;
+    font: 600 .875rem/1.4 system-ui, sans-serif;
+}
+header .yea-language-switcher summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 52px;
+    gap: .45rem;
+    list-style: none;
+}
+header .yea-language-switcher summary::-webkit-details-marker { display: none; }
+header .yea-language-switcher summary::after {
+    content: "";
+    width: .4rem;
+    height: .4rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+header .yea-language-switcher[open] summary::after { transform: translateY(2px) rotate(225deg); }
+header .yea-language-switcher > div {
+    position: absolute;
+    inset: 100% 0 auto auto;
+    z-index: 100;
+    padding: .375rem;
+    background: white;
+    border: 1px solid #c9dedd;
+    border-radius: .75rem;
+    box-shadow: 0 8px 24px #10303a24;
+}
+header .yea-language-switcher a {
+    display: block;
+    min-width: 8rem;
+    padding: .8rem 1rem;
+    border-radius: .5rem;
+    color: #153c44;
+    text-decoration: none;
+}
+header .yea-language-switcher a:is(:hover, :focus-visible, [aria-current]) { background: #e4f5f4; }
+header .yea-language-switcher a[aria-current]::after { content: " ✓"; }
+header .yea-language-switcher :focus-visible { outline: 2px solid #166b74; outline-offset: 2px; }

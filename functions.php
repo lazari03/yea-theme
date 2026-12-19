@@ -14,6 +14,7 @@ define('YEA_VERSION', '1.3.83');
 
 require_once get_template_directory() . '/inc/award-form-config.php';
 require_once get_template_directory() . '/inc/award-delivery.php';
+require_once get_template_directory() . '/inc/security.php';
 
 /**
  * Theme Setup

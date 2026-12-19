@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Two-column form section built for WPForms, Contact Form 7, and other embeds.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section","layout":{"type":"default"}} -->
 <section class="wp-block-group section">

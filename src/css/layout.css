@@ -1,0 +1,109 @@
+/* Page frame, sections and shared typographic helpers. */
+.wp-site-blocks { min-height: 100vh; display: flex; flex-direction: column; }
+.wp-site-blocks > main, .site-main { flex: 1 0 auto; }
+.wp-site-blocks > * + * { margin-block-start: 0; }
+
+.container,
+.editorial-shell,
+.directory-shell {
+  width: min(var(--max), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.site-main { padding-bottom: var(--section-y); }
+.front-page-content { padding-bottom: 0; }
+
+/* Content canvas for builder pages */
+.page-builder-canvas { margin: 0; }
+.page-builder-canvas > * { margin-block: 0; }
+.page-builder-canvas > .wp-block-group:not(.section):not(.hero):not(.alignfull),
+.page-builder-canvas > p,
+.page-builder-canvas > h2,
+.page-builder-canvas > h3,
+.page-builder-canvas > ul,
+.page-builder-canvas > ol {
+  width: min(var(--max), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+/* Sections: compact vertical rhythm, transparent by default so the light field shows. */
+.section { padding-block: var(--section-y); position: relative; }
+.section.soft { background: linear-gradient(180deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.12)); border-block: 1px solid rgb(255 255 255 / 0.6); }
+.section + .section { padding-top: calc(var(--section-y) * .75); }
+.section > .container > * + * { margin-top: clamp(20px, 2.6vw, 32px); }
+
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(12px, 3vw, 48px);
+  align-items: end;
+  margin-bottom: clamp(20px, 2.6vw, 32px);
+}
+.section-head h2 { margin: 0; max-width: 22ch; color: var(--color-ink) !important; }
+.section-head > p, .section-head > div > p:not(.yea-component-kicker):not(.eyebrow) { margin: 0; color: var(--color-muted); font-size: .9375rem; max-width: 60ch; }
+.section-head > p:empty { display: none; }
+@media (max-width: 781px) {
+  .section-head { grid-template-columns: 1fr; align-items: start; }
+}
+
+/* Kicker / eyebrow chips */
+.eyebrow,
+.yea-component-kicker,
+.directory-eyebrow,
+.yea-academy-kicker,
+.hero-badge-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  width: fit-content;
+  margin: 0 0 .875rem;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1.4;
+  color: var(--color-brand-800);
+  background: rgb(255 255 255 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: var(--glass-highlight), 0 0 0 1px rgb(53 140 157 / 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  text-transform: none;
+}
+.eyebrow::before,
+.yea-component-kicker::before,
+.directory-eyebrow::before,
+.yea-academy-kicker::before {
+  content: "";
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--color-brand-500);
+  box-shadow: 0 0 0 3px rgb(53 140 157 / 0.18);
+}
+
+/* Title heroes (blog, archives, search, legacy page hero) */
+.page-hero, .title-hero, .editorial-hero, .page-header {
+  padding-block: clamp(28px, 4vw, 52px) clamp(20px, 3vw, 36px);
+  background: none;
+  border: 0;
+  margin: 0;
+}
+.title-hero.section { padding-block: clamp(28px, 4vw, 52px) clamp(12px, 2vw, 20px); border: 0; background: none; }
+.title-hero::before, .title-hero .wp-block-query-title::after { display: none; }
+.title-hero h1, .page-hero h1, .editorial-header .wp-block-post-title, .title-hero .wp-block-query-title {
+  font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+  margin: .5rem 0 0;
+  max-width: 24ch;
+  color: var(--color-ink);
+}
+.title-hero p, .page-hero p { color: var(--color-muted); max-width: 62ch; margin-top: .75rem; }
+.title-hero .container > * + * { margin-top: .75rem; }
+
+/* Breadcrumbs */
+.yea-breadcrumbs { font-size: .8125rem; color: var(--color-muted); }
+.breadcrumb-trail { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; list-style: none; margin: 0; padding: 0; }
+.breadcrumb-item { display: inline-flex; align-items: center; gap: .25rem; }
+.breadcrumb-item + .breadcrumb-item::before { content: "/"; color: rgb(15 40 50 / 0.25); margin-right: .25rem; }
+.breadcrumb-item a { color: var(--color-muted); }
+.breadcrumb-item a:hover { color: var(--color-brand-700); }
+.breadcrumb-item.is-current span { color: var(--color-ink-soft); font-weight: 500; }

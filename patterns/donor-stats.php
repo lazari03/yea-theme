@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Donor-facing proof section with editable impact metrics and transparency notes.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section","layout":{"type":"default"}} -->
 <section class="wp-block-group section">

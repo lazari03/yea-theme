@@ -1,0 +1,110 @@
+/* Base elements. No reset of WordPress block styles beyond what the design needs. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 24px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  font-feature-settings: "cv11", "ss03";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+/* Static light field behind the glass. Painted once, never animated. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 42vmax at 8% -6%, rgb(78 170 189 / 0.22), transparent 62%),
+    radial-gradient(48vmax 36vmax at 96% 4%, rgb(126 197 211 / 0.20), transparent 60%),
+    radial-gradient(52vmax 40vmax at 70% 100%, rgb(175 221 230 / 0.28), transparent 62%),
+    linear-gradient(180deg, #f6fafb 0%, #eef5f7 100%);
+}
+
+body.has-modal-open, html.has-modal-open { overflow: hidden; }
+
+img, svg, video, canvas { max-width: 100%; height: auto; }
+img { display: block; }
+figure { margin: 0; }
+
+a { color: var(--color-brand-700); text-decoration: none; transition: var(--transition); }
+a:hover { color: var(--color-brand-800); }
+
+:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 4px; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  margin: 0 0 .5em;
+}
+
+h1 { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem); letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem); }
+h3 { font-size: clamp(1.15rem, 1.05rem + .45vw, 1.375rem); font-weight: 650; letter-spacing: -0.015em; }
+h4 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
+h5, h6 { font-size: .9375rem; font-weight: 650; letter-spacing: 0; }
+
+p { margin: 0 0 1em; text-wrap: pretty; }
+small { font-size: .8125rem; }
+strong, b { font-weight: 650; }
+hr, .wp-block-separator { border: 0; height: 1px; background: var(--line); margin: 2rem 0; opacity: 1; }
+
+::selection { background: var(--color-brand-200); color: var(--color-brand-950); }
+
+/* WordPress required classes */
+.alignleft { float: left; margin: .25rem 1.5rem 1rem 0; }
+.alignright { float: right; margin: .25rem 0 1rem 1.5rem; }
+.aligncenter { clear: both; display: block; margin-inline: auto; }
+.wp-caption { max-width: 100%; }
+.wp-caption-text, .gallery-caption, figcaption, .wp-element-caption { font-size: .8125rem; color: var(--color-muted); margin-top: .5rem; text-align: center; }
+.bypostauthor { display: block; }
+.sticky { display: block; }
+
+.screen-reader-text {
+  border: 0; clip: rect(1px, 1px, 1px, 1px); clip-path: inset(50%);
+  height: 1px; width: 1px; margin: -1px; overflow: hidden; padding: 0;
+  position: absolute !important; word-wrap: normal !important;
+}
+
+.skip-link:focus, .screen-reader-text:focus {
+  clip: auto; clip-path: none; width: auto; height: auto; margin: 0;
+  top: 12px; left: 12px; z-index: 100000; padding: 10px 16px;
+  background: #fff; color: var(--color-ink); border-radius: var(--radius-sm); box-shadow: var(--shadow-glass-lg);
+}
+
+/* Old decorative layers and scroll-reveal hooks: content is always visible. */
+.ambient-bg, .scroll-indicator { display: none !important; }
+.reveal, .reveal-left, .reveal-right, .reveal-scale { opacity: 1; transform: none; }
+
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-bg: rgb(255 255 255 / 0.96); --glass-bg-strong: #fff; --glass-bg-dark: var(--color-brand-950); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

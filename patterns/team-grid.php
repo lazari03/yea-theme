@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Four-card team grid with editable headshots and bios.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section soft","layout":{"type":"default"}} -->
 <section class="wp-block-group section soft">

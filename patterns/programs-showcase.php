@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Three program cards matching the homepage program section.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","anchor":"programs","className":"section","layout":{"type":"default"}} -->
 <section id="programs" class="wp-block-group section">

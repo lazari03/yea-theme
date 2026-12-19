@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: A hero section matching the YEA homepage style.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"hero","layout":{"type":"default"}} -->
 <section class="wp-block-group hero">

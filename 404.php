@@ -3,6 +3,10 @@
  * The template for displaying 404 pages (not found)
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 get_header();
 ?>
 

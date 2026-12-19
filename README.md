@@ -1,6 +1,6 @@
 # YEA WordPress theme
 
-A block theme with reusable page patterns, responsive navigation, article layouts, partner logos and form styling. Version 1.3.62. The release fixes layout glitches; it does not migrate content or add translations.
+A compact liquid-glass block theme for Young Entrepreneurs Albania and YEA! Academy: reusable page patterns, a sector mega menu, article layouts, partner logos and form styling. Version 2.0.0.
 
 ## Install and update
 
@@ -15,7 +15,18 @@ Production needs WordPress with the block editor and a supported PHP version. No
 
 Use Appearance → Editor for templates/header/footer, and the page editor for page content. Insert the theme patterns from the block inserter; they are editable native blocks. The default Page template has a title hero. Use the builder template for pages that supply their own hero. Single Post keeps featured images separate from images embedded in the article.
 
-Component styles are split into `assets/css/components/`: navigation, partner logos, content/tables and forms. Brand tokens remain in the base stylesheet and theme settings. Scope new component rules to their wrapper instead of changing every image, label or paragraph across the site.
+### Design system and styling
+
+All front-end styling is one stylesheet built with Tailwind CSS v4:
+
+- `src/css/tokens.css` holds the design tokens (brand scale, ink/muted, radii, glass surfaces, shadows) and the self-hosted Inter font. Change a token here and the whole site follows.
+- `src/css/*.css` holds the components: header and mega menu, footer, buttons, homepage patterns, editorial content, blog, forms, programme directory, Academy and the remaining patterns.
+- `npm run build:css` compiles everything into `assets/css/app.css`, which is committed and deployed. CI fails if the built file is out of date.
+- Tailwind utilities are available in templates and patterns with the `tw:` prefix (for example `tw:grid tw:md:grid-cols-3 tw:gap-4`). The prefix keeps them from clashing with WordPress classes such as `container` or `size-full`.
+- Liquid glass surfaces use the `--glass-*` tokens. Menus that open from the header blur the page because the header's own glass sits on a pseudo-element.
+- Motion is limited to short hover transitions and respects `prefers-reduced-motion`; `prefers-reduced-transparency` switches glass to solid surfaces.
+
+Scripts load only where needed: `js/navigation.js` (menu) everywhere, `js/editorial.js` on single posts and pages, the directory and award scripts on their templates. Contact Form 7 assets load only on pages that contain a form. The award portal keeps its own stylesheet in `assets/css/components/award-portal.css`.
 
 ### Navigation
 
@@ -62,6 +73,7 @@ Insert WordPress's Table block with a header row and optional caption. Wide tabl
 
 ```sh
 npm ci --ignore-scripts
+npm run build:css
 npm test
 find . -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l
 ```

@@ -1,296 +1,30 @@
 /**
- * YEA Theme JavaScript
- * Young Entrepreneurs Albania WordPress Theme
+ * YEA theme behaviour. Kept deliberately small: the header gains a stronger glass
+ * surface after scrolling, and the legacy core-navigation drawer below covers sites
+ * without a primary menu. No parallax, tilt, counters or marquees.
  */
-
-(function() {
+(function () {
     'use strict';
 
-    // DOM Ready
-    document.addEventListener('DOMContentLoaded', function() {
-        initHeaderScroll();
-        initCounterAnimation();
-        initPartnerStrips();
-        // Keep page content steady: decorative tilt and parallax are disabled.
-    });
-
-    function initPartnerStrips() {
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-        document.querySelectorAll('.logo-wall-grid').forEach(strip => {
-            const text = window.yeaPartnerStrip || {};
-            const toggle = document.createElement('button');
-            toggle.type = 'button';
-            toggle.className = 'partner-strip-toggle';
-            strip.after(toggle);
-            if (!strip.hasAttribute('aria-label')) {
-                strip.setAttribute('role', 'region');
-                strip.setAttribute('aria-label', text.label || 'Partner logos');
-            }
-
-            const cards = [...strip.children].filter(card => card.classList.contains('logo-wall-card'));
-            if (!cards.length) {
-                toggle.remove();
-                return;
-            }
-            const repeats = cards.map(card => {
-                const repeat = card.cloneNode(true);
-                repeat.dataset.partnerRepeat = '';
-                repeat.setAttribute('aria-hidden', 'true');
-                [...repeat.children].forEach(child => child.setAttribute('inert', ''));
-                repeat.removeAttribute('id');
-                repeat.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
-                return repeat;
-            });
-            strip.append(...repeats);
-
-            let paused = false;
-            let hovered = false;
-            let cycleWidth = 0;
-            const inlineDirection = getComputedStyle(strip).direction === 'rtl' ? -1 : 1;
-
-            function updateControls() {
-                const stripBounds = strip.getBoundingClientRect();
-                const lastCard = cards[cards.length - 1].getBoundingClientRect();
-                const position = strip.scrollLeft * inlineDirection;
-                const lastEdge = (inlineDirection === 1
-                    ? lastCard.right - stripBounds.left : stripBounds.right - lastCard.left);
-                const overflows = lastEdge + position > strip.clientWidth + 1;
-                const running = overflows && !paused && !reducedMotion.matches;
-                strip.classList.toggle('is-marquee-running', running);
-                strip.tabIndex = overflows ? 0 : -1;
-                toggle.hidden = !overflows || reducedMotion.matches;
-                toggle.textContent = paused
-                    ? (text.play || 'Play logos')
-                    : (text.pause || 'Pause logos');
-                cycleWidth = running
-                    ? Math.abs(repeats[0].getBoundingClientRect().left - cards[0].getBoundingClientRect().left)
-                    : 0;
-            }
-
-            function pause() {
-                paused = true;
-                updateControls();
-            }
-
-            toggle.addEventListener('click', () => {
-                paused = !paused;
-                updateControls();
-            });
-            strip.addEventListener('pointerenter', event => {
-                hovered = event.pointerType !== 'touch';
-            });
-            strip.addEventListener('pointerleave', () => {
-                hovered = false;
-            });
-            strip.addEventListener('pointerdown', pause);
-            strip.addEventListener('focusin', pause);
-            new ResizeObserver(updateControls).observe(strip);
-            reducedMotion.addEventListener('change', updateControls);
-            updateControls();
-
-            window.setInterval(() => {
-                if (!cycleWidth || hovered || document.hidden ||
-                    strip.contains(document.activeElement)) return;
-
-                const next = strip.scrollLeft * inlineDirection + 1;
-                strip.scrollLeft = (next % cycleWidth) * inlineDirection;
-            }, 32);
-        });
-    }
-
-    /**
-     * Header scroll effect
-     */
     function initHeaderScroll() {
         const header = document.getElementById('header');
         if (!header) return;
-
-        let lastScroll = Math.max(0, window.scrollY);
         let ticking = false;
-
-        function updateHeader() {
-            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-            const currentScroll = Math.min(maxScroll, Math.max(0, window.scrollY));
-            const delta = currentScroll - lastScroll;
-            const focused = document.activeElement;
-            const keyboardFocus = header.contains(focused) && focused.matches(':focus-visible');
-            const menuOpen = header.classList.contains('menu-open') ||
-                header.querySelector('.yea-sector-nav.is-open, .wp-block-navigation__responsive-container.is-menu-open');
-
-            header.classList.toggle('scrolled', currentScroll > 50);
-            if (currentScroll === 0 || keyboardFocus || menuOpen) {
-                header.classList.remove('yea-header-hidden');
-                lastScroll = currentScroll;
-            } else if (Math.abs(delta) >= 8) {
-                header.classList.toggle('yea-header-hidden', delta > 0);
-                if (delta > 0) header.dispatchEvent(new Event('yea:header-hide'));
-                lastScroll = currentScroll;
-            }
+        function update() {
+            header.classList.toggle('scrolled', window.scrollY > 24);
             ticking = false;
         }
-
-        header.addEventListener('focusin', function() {
-            header.classList.remove('yea-header-hidden');
-        });
-        updateHeader();
-
-        window.addEventListener('scroll', function() {
+        update();
+        window.addEventListener('scroll', function () {
             if (!ticking) {
-                window.requestAnimationFrame(updateHeader);
+                window.requestAnimationFrame(update);
                 ticking = true;
             }
         }, { passive: true });
     }
 
-    /**
-     * Counter animation
-     */
-    function initCounterAnimation() {
-        const counters = document.querySelectorAll('.counter[data-target]');
-        
-        if (counters.length === 0) return;
-        if (!('IntersectionObserver' in window)) return;
-
-        const observerOptions = {
-            threshold: 0.5
-        };
-
-        const observer = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting && !entry.target.classList.contains('counted')) {
-                    animateCounter(entry.target);
-                    entry.target.classList.add('counted');
-                }
-            });
-        }, observerOptions);
-
-        counters.forEach(function(counter) {
-            observer.observe(counter);
-        });
-    }
-
-    function animateCounter(element) {
-        const target = parseInt(element.getAttribute('data-target'), 10);
-        if (isNaN(target)) {
-            element.textContent = element.getAttribute('data-target');
-            return;
-        }
-
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            element.textContent = target;
-            return;
-        }
-        const duration = 2000;
-        const startTime = performance.now();
-        const startValue = 0;
-
-        function updateCounter(currentTime) {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            
-            // Easing function (ease-out)
-            const easeOut = 1 - Math.pow(1 - progress, 3);
-            const currentValue = Math.floor(startValue + (target - startValue) * easeOut);
-            
-            element.textContent = currentValue;
-            
-            if (progress < 1) {
-                requestAnimationFrame(updateCounter);
-            } else {
-                element.textContent = target;
-            }
-        }
-
-        requestAnimationFrame(updateCounter);
-    }
-
-    // Anchor navigation uses the browser's native history and focus behavior.
-    // CSS controls smooth scrolling and respects reduced-motion preferences.
-
-    /**
-     * Parallax effect for hero cards
-     */
-    function initParallax() {
-        const heroVisual = document.querySelector('.hero-visual');
-        if (!heroVisual) return;
-
-        // Only enable on non-touch devices
-        if (window.matchMedia('(pointer: coarse)').matches) return;
-
-        let ticking = false;
-
-        function updateParallax() {
-            const scrolled = window.pageYOffset;
-            const parallaxElements = heroVisual.querySelectorAll('.hero-card-lg, .hero-card-sm, .hero-badge, .floating-chip');
-            
-            parallaxElements.forEach(function(el, index) {
-                const speed = 0.5 + (index * 0.1);
-                const yPos = scrolled * speed * 0.1;
-                el.style.transform = 'translateY(' + yPos + 'px)';
-            });
-            
-            ticking = false;
-        }
-
-        window.addEventListener('scroll', function() {
-            if (!ticking) {
-                window.requestAnimationFrame(updateParallax);
-                ticking = true;
-            }
-        }, { passive: true });
-
-        // 3D tilt effect on mouse move
-        heroVisual.addEventListener('mousemove', function(e) {
-            if (window.innerWidth <= 768) return;
-            
-            const rect = heroVisual.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            
-            const rotateX = (y - centerY) / 50;
-            const rotateY = (centerX - x) / 50;
-            
-            heroVisual.style.transform = 'perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg)';
-        });
-        
-        heroVisual.addEventListener('mouseleave', function() {
-            heroVisual.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
-        });
-    }
-
-    /**
-     * Program cards tilt effect
-     */
-    function initProgramCards() {
-        const programCards = document.querySelectorAll('.program-card');
-        if (programCards.length === 0) return;
-        if (window.matchMedia('(pointer: coarse)').matches) return;
-
-        programCards.forEach(function(card) {
-            card.addEventListener('mousemove', function(e) {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                
-                const rotateX = (y - centerY) / 20;
-                const rotateY = (centerX - x) / 20;
-                
-                card.style.transform = 'translateY(-10px) perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale(1.02)';
-            });
-            
-            card.addEventListener('mouseleave', function() {
-                card.style.transform = '';
-            });
-        });
-    }
-
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHeaderScroll);
+    else initHeaderScroll();
 })();
 
 

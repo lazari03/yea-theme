@@ -3,6 +3,10 @@
  * The template for displaying archive pages
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 get_header();
 ?>
 

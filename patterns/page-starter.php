@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: A flexible starter layout for standard internal pages.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section","layout":{"type":"default"}} -->
 <section class="wp-block-group section">

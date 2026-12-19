@@ -11,57 +11,69 @@
       "palette": [
         {
           "slug": "primary",
-          "name": "Primary",
+          "name": "Brand",
           "color": "#358c9d"
         },
         {
           "slug": "primary-dark",
-          "name": "Primary Dark",
+          "name": "Brand Dark",
           "color": "#256d7a"
         },
         {
           "slug": "primary-light",
-          "name": "Primary Light",
-          "color": "#5ab3c4"
+          "name": "Brand Light",
+          "color": "#4eaabd"
+        },
+        {
+          "slug": "brand-950",
+          "name": "Brand Night",
+          "color": "#0b272d"
         },
         {
           "slug": "ink",
           "name": "Ink",
-          "color": "#111827"
+          "color": "#0f1d24"
         },
         {
           "slug": "muted",
           "name": "Muted",
-          "color": "#5b6472"
+          "color": "#5b6b75"
         },
         {
           "slug": "line",
           "name": "Line",
-          "color": "#e8edf2"
+          "color": "#e3eaed"
         },
         {
           "slug": "background",
-          "name": "Background",
-          "color": "#f7fafc"
+          "name": "Canvas",
+          "color": "#f3f7f8"
         },
         {
           "slug": "card",
-          "name": "Card",
+          "name": "White",
           "color": "#ffffff"
         },
         {
           "slug": "soft",
-          "name": "Soft",
-          "color": "#eef7f8"
+          "name": "Brand Tint",
+          "color": "#eef8fa"
+        }
+      ],
+      "gradients": [
+        {
+          "slug": "brand-glass",
+          "name": "Brand glass",
+          "gradient": "linear-gradient(135deg,#256d7a 0%,#0b272d 100%)"
         }
       ]
     },
     "layout": {
-      "contentSize": "860px",
-      "wideSize": "1280px"
+      "contentSize": "780px",
+      "wideSize": "1200px"
     },
     "spacing": {
-      "blockGap": "1.5rem",
+      "blockGap": "1.25rem",
       "units": [
         "px",
         "rem",
@@ -79,23 +91,23 @@
         {
           "slug": "inter",
           "name": "Inter",
-          "fontFamily": "Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+          "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
         },
         {
           "slug": "montserrat",
-          "name": "Montserrat",
-          "fontFamily": "Montserrat, system-ui, sans-serif"
+          "name": "Inter (legacy body)",
+          "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
         },
         {
           "slug": "bebas-neue",
-          "name": "Bebas Neue",
-          "fontFamily": "\"Bebas Neue\", Impact, sans-serif"
+          "name": "Inter (legacy display)",
+          "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
         }
       ],
       "fontSizes": [
         {
           "slug": "small",
-          "size": "0.875rem",
+          "size": "0.8125rem",
           "name": "Small"
         },
         {
@@ -105,42 +117,53 @@
         },
         {
           "slug": "large",
-          "size": "1.25rem",
-          "name": "Large"
+          "size": "1.1875rem",
+          "name": "Large",
+          "fluid": {
+            "min": "1.0625rem",
+            "max": "1.1875rem"
+          }
         },
         {
           "slug": "x-large",
-          "size": "2rem",
-          "name": "Extra Large"
+          "size": "1.75rem",
+          "name": "Extra Large",
+          "fluid": {
+            "min": "1.375rem",
+            "max": "1.75rem"
+          }
         },
         {
           "slug": "xx-large",
-          "size": "3rem",
-          "name": "Display"
+          "size": "2.75rem",
+          "name": "Display",
+          "fluid": {
+            "min": "2rem",
+            "max": "2.75rem"
+          }
         }
       ]
     }
   },
   "styles": {
-    "css": ":root { --primary: #358c9d; --primary-dark: #256d7a; --primary-light: #5ab3c4; --ink: #111827; --muted: #5b6472; --line: #e8edf2; --bg: #f7fafc; --card: #ffffff; --soft: #eef7f8; --shadow: 0 10px 30px rgba(10, 23, 38, 0.08); --shadow-hover: 0 20px 40px rgba(10, 23, 38, 0.15); --radius: 24px; --max: 1200px; --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }",
     "color": {
-      "background": "#ffffff",
-      "text": "#111827"
+      "background": "#f3f7f8",
+      "text": "#0f1d24"
     },
     "spacing": {
-      "blockGap": "1.5rem"
+      "blockGap": "1.25rem"
     },
     "typography": {
-      "fontFamily": "var:preset|font-family|montserrat",
-      "lineHeight": "1.5"
+      "fontFamily": "var:preset|font-family|inter",
+      "lineHeight": "1.6"
     },
     "elements": {
       "heading": {
         "typography": {
-          "fontWeight": "400",
-          "lineHeight": "1.05",
-          "letterSpacing": "0.01em",
-          "fontFamily": "var:preset|font-family|bebas-neue"
+          "fontWeight": "700",
+          "lineHeight": "1.15",
+          "letterSpacing": "-0.022em",
+          "fontFamily": "var:preset|font-family|inter"
         }
       },
       "link": {
@@ -156,19 +179,20 @@
           "radius": "999px"
         },
         "color": {
-          "background": "var:preset|color|primary",
+          "background": "var:preset|color|primary-dark",
           "text": "var:preset|color|card"
         },
         "spacing": {
           "padding": {
-            "top": "0.9rem",
-            "right": "1.5rem",
-            "bottom": "0.9rem",
-            "left": "1.5rem"
+            "top": "0.65rem",
+            "right": "1.125rem",
+            "bottom": "0.65rem",
+            "left": "1.125rem"
           }
         },
         "typography": {
-          "fontWeight": "700"
+          "fontWeight": "600",
+          "fontSize": "0.875rem"
         }
       }
     }

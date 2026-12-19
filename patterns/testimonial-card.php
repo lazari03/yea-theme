@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Premium testimonial card with editable portrait, quote, name, and role.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"className":"testimonial-card-premium","layout":{"type":"default"}} -->
 <div class="wp-block-group testimonial-card-premium">

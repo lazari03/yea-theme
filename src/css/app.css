@@ -1,0 +1,31 @@
+/*
+ * YEA! design system: single stylesheet for the whole theme.
+ * Source of truth for tokens; built with `npm run build:css` into assets/css/app.css.
+ *
+ * Tailwind's theme variables and utilities live in cascade layers. Component CSS
+ * below is unlayered on purpose, so it wins over WordPress core block styles
+ * (also unlayered) by specificity and load order, not by !important.
+ */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+
+@source "../../templates";
+@source "../../parts";
+@source "../../patterns";
+@source "../../inc";
+@source "../../*.php";
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./header.css";
+@import "./footer.css";
+@import "./buttons.css";
+@import "./home.css";
+@import "./content.css";
+@import "./blog.css";
+@import "./forms.css";
+@import "./directory.css";
+@import "./academy.css";
+@import "./patterns.css";

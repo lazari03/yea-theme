@@ -2,21 +2,37 @@
 
 <!-- wp:group {"tagName":"main","anchor":"main-content","className":"site-main","layout":{"type":"default"}} -->
 <main id="main-content" class="wp-block-group site-main">
-  <!-- wp:group {"tagName":"section","className":"section soft","style":{"spacing":{"padding":{"top":"100px","bottom":"100px"}}},"layout":{"type":"default"}} -->
-  <section class="wp-block-group section soft" style="padding-top:100px;padding-bottom:100px">
-    <!-- wp:group {"className":"container","layout":{"type":"constrained"}} -->
-    <div class="wp-block-group container">
-      <!-- wp:heading {"level":1,"textAlign":"center"} -->
-      <h1 class="wp-block-heading has-text-align-center">Page not found</h1>
-      <!-- /wp:heading -->
+  <!-- wp:group {"tagName":"section","className":"error-404-panel","layout":{"type":"default"}} -->
+  <section class="wp-block-group error-404-panel">
+    <!-- wp:paragraph {"className":"error-404-code"} -->
+    <p class="error-404-code">404</p>
+    <!-- /wp:paragraph -->
 
-      <!-- wp:paragraph {"align":"center"} -->
-      <p class="has-text-align-center">The page you are looking for is missing, moved, or no longer available.</p>
-      <!-- /wp:paragraph -->
+    <!-- wp:heading {"level":1} -->
+    <h1 class="wp-block-heading">Page not found</h1>
+    <!-- /wp:heading -->
 
-      <!-- wp:search {"label":"Search","showLabel":false,"buttonText":"Search","buttonUseIcon":true} /-->
+    <!-- wp:paragraph -->
+    <p>The page you are looking for is missing, moved, or no longer available. Try a search, or start from one of these.</p>
+    <!-- /wp:paragraph -->
+
+    <!-- wp:search {"label":"Search","showLabel":false,"placeholder":"Search YEA!","buttonText":"Search","buttonUseIcon":true} /-->
+
+    <!-- wp:buttons -->
+    <div class="wp-block-buttons">
+      <!-- wp:button -->
+      <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/">Home</a></div>
+      <!-- /wp:button -->
+
+      <!-- wp:button {"className":"is-style-outline"} -->
+      <div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="/projects/">Programmes</a></div>
+      <!-- /wp:button -->
+
+      <!-- wp:button {"className":"is-style-outline"} -->
+      <div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="/academy/">Academy</a></div>
+      <!-- /wp:button -->
     </div>
-    <!-- /wp:group -->
+    <!-- /wp:buttons -->
   </section>
   <!-- /wp:group -->
 </main>

@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Contact information cards and a simple contact-form placeholder panel.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"className":"contact-layout","layout":{"type":"default"}} -->
 <div class="wp-block-group contact-layout">

@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Partner logo grid for institutional trust and sponsor visibility.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section","layout":{"type":"default"}} -->
 <section class="wp-block-group section">

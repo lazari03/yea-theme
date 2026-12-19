@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Community mosaic and story panel for the homepage or landing pages.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","anchor":"community","className":"section soft","layout":{"type":"default"}} -->
 <section id="community" class="wp-block-group section soft">

@@ -83,12 +83,12 @@ function yea_academy_catalogue_html() {
 	?>
 	<section class="yea-academy-catalogue" id="programmes" aria-labelledby="yea-programmes-title" data-yea-catalogue>
 		<div class="yea-academy-catalogue-head">
-			<h2 id="yea-programmes-title"><?php esc_html_e( 'Programmes', 'yea-theme' ); ?></h2>
-			<p><?php esc_html_e( 'Browse what YEA! runs, then sign in or create an account to apply.', 'yea-theme' ); ?></p>
+			<h2 id="yea-programmes-title"><?php echo esc_html( yea_text( 'yea_catalogue_title' ) ); ?></h2>
+			<?php if ( $yea_intro = yea_text( 'yea_catalogue_intro' ) ) : ?><p><?php echo esc_html( $yea_intro ); ?></p><?php endif; ?>
 		</div>
 		<?php if ( count( $sectors ) > 1 ) : ?>
 			<div class="yea-catalogue-filters" role="group" aria-label="<?php esc_attr_e( 'Filter by area', 'yea-theme' ); ?>" hidden>
-				<button type="button" aria-pressed="true" data-sector=""><?php esc_html_e( 'All', 'yea-theme' ); ?></button>
+				<button type="button" aria-pressed="true" data-sector=""><?php echo esc_html( yea_text( 'yea_catalogue_all' ) ); ?></button>
 				<?php foreach ( $sectors as $sector ) : ?>
 					<button type="button" aria-pressed="false" data-sector="<?php echo esc_attr( $sector->slug ); ?>"><?php echo esc_html( $sector->name ); ?></button>
 				<?php endforeach; ?>

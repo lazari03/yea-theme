@@ -20,6 +20,7 @@ require_once get_template_directory() . '/inc/hero.php';
 require_once get_template_directory() . '/inc/academy-schema.php';
 require_once get_template_directory() . '/inc/academy-catalogue.php';
 require_once get_template_directory() . '/inc/site-content.php';
+require_once get_template_directory() . '/inc/notion-forms.php';
 
 /**
  * Theme Setup

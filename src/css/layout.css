@@ -77,28 +77,45 @@
 .directory-eyebrow::before,
 .yea-academy-kicker::before { content: none; }
 
-/* Title heroes (blog, archives, search, legacy page hero) */
-.page-hero, .title-hero, .editorial-hero, .page-header {
-  padding-block: clamp(40px, 7vw, 104px) clamp(28px, 4vw, 56px);
-  background: none;
+/* Page heads: every inner page opens on the same deep teal field as the home hero,
+   running up behind the floating header. */
+.editorial-hero, .title-hero, .page-hero, .directory-header {
+  --head-pad: clamp(48px, 6vw, 88px);
+  position: relative;
+  margin: calc(-1 * (var(--header-h) + 18px)) clamp(8px, 1.4vw, 20px) 0;
+  padding: calc(var(--header-h) + clamp(56px, 7vw, 112px)) var(--gutter) var(--head-pad);
   border: 0;
-  margin: 0;
+  border-radius: clamp(20px, 2.4vw, 36px);
+  background: var(--color-deep);
+  color: #fff;
+  text-align: center;
 }
-.title-hero.section { padding-block: clamp(40px, 7vw, 104px) clamp(28px, 4vw, 56px); border: 0; background: none; }
+.title-hero.section { padding-block: calc(var(--header-h) + clamp(56px, 7vw, 112px)) var(--head-pad); background: var(--color-deep); }
 .title-hero::before, .title-hero .wp-block-query-title::after { display: none; }
-.title-hero h1, .page-hero h1, .editorial-header .wp-block-post-title, .title-hero .wp-block-query-title {
-  font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5.25rem);
+.editorial-hero > *, .title-hero > .container { width: min(900px, 100%); margin-inline: auto; }
+.editorial-header { justify-items: center; }
+.title-hero h1, .page-hero h1, .editorial-header .wp-block-post-title, .title-hero .wp-block-query-title, .directory-header h1 {
+  font-size: clamp(2.5rem, 1.4rem + 4vw, 4.75rem);
   line-height: 1;
-  letter-spacing: -0.05em;
-  margin: .75rem 0 0;
+  letter-spacing: -0.035em;
+  margin: 1rem auto 0;
   max-width: 18ch;
-  color: var(--color-ink);
+  color: #fff !important;
 }
-.title-hero p, .page-hero p { color: var(--color-muted); max-width: 56ch; margin-top: 1.25rem; font-size: 1.125rem; }
+.title-hero p, .page-hero p, .directory-lead { color: rgb(255 255 255 / 0.75); max-width: 56ch; margin: 1.25rem auto 0; font-size: 1.125rem; }
 .title-hero .container > * + * { margin-top: .75rem; }
+:is(.editorial-hero, .title-hero, .directory-header) .yea-breadcrumbs .breadcrumb-trail { justify-content: center; }
+:is(.editorial-hero, .title-hero, .directory-header) :is(.breadcrumb-item a, .breadcrumb-item.is-current span) { color: rgb(255 255 255 / 0.7); }
+:is(.editorial-hero, .title-hero, .directory-header) .breadcrumb-item a:hover { color: #fff; }
+:is(.editorial-hero, .title-hero, .directory-header) .breadcrumb-item + .breadcrumb-item::before { color: rgb(255 255 255 / 0.35); }
+:is(.editorial-hero, .title-hero, .directory-header) :is(.eyebrow, .directory-eyebrow) { margin-inline: auto; color: var(--color-mint); }
+.editorial-hero .entry-meta-blocks { justify-content: center; color: rgb(255 255 255 / 0.65); }
+.editorial-hero .entry-meta-blocks .wp-block-post-author-name::before { color: rgb(255 255 255 / 0.35); }
+.editorial-hero .wp-block-post-terms.category { justify-content: center; }
+.editorial-hero .wp-block-post-terms.category a { color: var(--color-deep); background: var(--color-mint); }
 
 /* Breadcrumbs */
-.yea-breadcrumbs { font-size: .8125rem; color: var(--color-muted); }
+.yea-breadcrumbs { font-size: .875rem; color: var(--color-muted); }
 .breadcrumb-trail { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; list-style: none; margin: 0; padding: 0; }
 .breadcrumb-item { display: inline-flex; align-items: center; gap: .25rem; }
 .breadcrumb-item + .breadcrumb-item::before { content: "/"; color: rgb(15 40 50 / 0.25); margin-right: .25rem; }

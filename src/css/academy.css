@@ -56,7 +56,7 @@ body .yac-portal .yac-auth-layout {
 body .yac-portal .yac-auth-story, body .yac-portal .yac-auth-box { border-radius: calc(var(--radius-xl) - 8px); padding: clamp(20px, 3.5vw, 36px); }
 body .yac-portal .yac-auth-story {
   color: #fff;
-  background: var(--color-ink);
+  background: var(--color-deep);
   box-shadow: none;
 }
 body .yac-portal .yac-auth-story h1 { color: #fff; }
@@ -89,7 +89,7 @@ body .yac-portal .yac-detail-text { padding: 20px 0; max-width: 72ch; line-heigh
 
 body .yac-portal .yac-filters { gap: 6px; margin-block: 0 16px; }
 body .yac-portal .yac-filters :is(button, a) { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; font-size: .8125rem; font-weight: 550; color: var(--color-ink-soft); background: rgb(255 255 255 / 0.65); box-shadow: inset 0 0 0 1px var(--line); }
-body .yac-portal .yac-filters :is(button, a):is([aria-pressed="true"], [aria-current], .is-active) { color: #fff; background: var(--color-ink); box-shadow: none; }
+body .yac-portal .yac-filters :is(button, a):is([aria-pressed="true"], [aria-current], .is-active) { color: #fff; background: var(--color-deep); box-shadow: none; }
 
 body .yac-portal .yac-course-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
 body .yac-portal .yac-card {
@@ -127,12 +127,12 @@ html body .yac-portal.yac-academy-shell {
   --yac-glass-line: var(--line);
   --yac-glass-shadow: 0 0 #0000;
   --yac-glass: #fff;
-  --yac-deep-teal: var(--color-ink);
+  --yac-deep-teal: var(--color-deep);
   --yac-on-glass: var(--color-ink);
 }
 html body .yac-academy-shell :is(.yac-course-card, .yac-auth-layout, .yac-detail-hero, .yac-workspace-content > .yac-card, .yac-catalogue-intro) { border-radius: var(--radius-xl); box-shadow: none; }
 html body .yac-academy-shell .yac-catalogue-intro { background: #fff; }
-html body .yac-academy-shell .yac-auth-story { background: var(--color-ink); }
+html body .yac-academy-shell .yac-auth-story { background: var(--color-deep); }
 html body .yac-academy-shell .yac-auth-box { background: #fff; }
 html body .yac-academy-shell .yac-button { border-radius: 10px; }
 html body .yac-academy-shell .yac-workspace-title { font-weight: 600; letter-spacing: -0.03em; }

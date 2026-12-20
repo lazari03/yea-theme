@@ -10,7 +10,13 @@
 .editorial-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: clamp(20px, 3vw, 40px); align-items: start; }
 .editorial-page--post .editorial-article { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; max-width: 720px; }
 .editorial-page--post .entry-content { font-size: 1.125rem; line-height: 1.7; }
-.editorial-feature { margin: 0 0 20px; padding: 0; background: none; border-radius: var(--radius-xl); overflow: hidden; box-shadow: none; }
+.editorial-page--post .editorial-hero { --head-pad: calc(clamp(48px, 6vw, 88px) + clamp(80px, 14vw, 220px)); }
+.editorial-page--post:not(:has(.editorial-feature)) .editorial-hero { --head-pad: clamp(48px, 6vw, 88px); }
+.editorial-page--post:not(:has(.editorial-feature)) > .editorial-shell { padding-top: clamp(40px, 5vw, 72px); }
+.editorial-page--post .editorial-feature { position: relative; z-index: 1; margin-top: calc(-1 * clamp(80px, 14vw, 220px)) !important; }
+.editorial-page--page .editorial-shell:not(.editorial-header) { padding-top: clamp(40px, 5vw, 72px); }
+.editorial-page--post > .editorial-shell { padding-top: 0; }
+.editorial-feature { margin: 0 0 40px; padding: 0; background: none; border-radius: var(--radius-xl); overflow: hidden; box-shadow: none; }
 .editorial-feature img { display: block; width: 100%; max-height: 40rem; object-fit: cover; margin: 0; border-radius: 0; }
 
 .editorial-sidebar {
@@ -45,7 +51,7 @@
 .entry-meta-blocks > * { margin: 0; }
 .entry-meta-blocks .wp-block-post-author-name::before { content: "·"; margin-right: 14px; color: rgb(15 40 50 / 0.3); }
 .wp-block-post-terms.category, .post-card .category { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0; }
-.wp-block-post-terms.category a, .post-card .category a { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .6875rem; font-weight: 600; line-height: 1.4; color: var(--color-brand-800); background: rgb(53 140 157 / 0.1); }
+.wp-block-post-terms.category a, .post-card .category a { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 500; line-height: 1.4; color: var(--color-brand-800); background: rgb(53 140 157 / 0.1); }
 .wp-block-post-terms.category a:hover { background: rgb(53 140 157 / 0.18); }
 .wp-block-post-terms__separator { display: none; }
 

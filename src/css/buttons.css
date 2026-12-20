@@ -1,6 +1,6 @@
-/* Buttons: flat and quiet. One solid primary, one hairline secondary, one text-style tertiary.
-   No gradients, glows or inset highlights; hover only shifts the fill colour. */
-.wp-block-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Buttons: flat pills with no borders or shadows. Deep teal on light surfaces,
+   mint on the deep teal fields. Hover only shifts the fill. */
+.wp-block-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .wp-block-buttons > .wp-block-button { margin: 0; }
 
 .wp-block-button__link,
@@ -17,21 +17,21 @@ button[type="submit"]:not(.yea-sector-toggle):not(.search-submit--icon),
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font: 500 .875rem/1.2 var(--font-sans);
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font: 500 .9375rem/1.2 var(--font-sans);
   letter-spacing: -0.005em;
   text-align: center;
   text-decoration: none;
   white-space: normal;
   color: #fff;
-  background: var(--color-ink);
+  background: var(--color-deep);
   box-shadow: none;
   cursor: pointer;
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  transition: background-color .25s ease, color .25s ease;
 }
 .wp-block-button__link:hover,
 .wp-element-button:hover,
@@ -44,31 +44,31 @@ button[type="submit"]:not(.yea-sector-toggle):not(.search-submit--icon):hover,
 .wp-block-file__button:hover,
 .yac-portal .yac-button:hover {
   color: #fff;
-  background: var(--color-ink-soft);
+  background: var(--color-brand-700);
 }
 .wp-block-button__link:focus-visible, .wp-element-button:focus-visible, .btn:focus-visible, .yea-academy-button:focus-visible { outline: none; box-shadow: var(--focus); }
 
-/* Secondary: white with a hairline border */
+/* Secondary: a soft tint instead of an outline */
 .wp-block-button.is-style-outline > .wp-block-button__link,
 .wp-block-button__link.is-style-outline,
 .btn-secondary,
 .yea-academy-secondary,
 .yac-portal .yac-secondary {
-  color: var(--color-ink);
-  background: #fff;
-  border: 1px solid rgb(15 29 36 / 0.14);
+  color: var(--color-deep);
+  background: var(--color-canvas-soft);
+  border: 0;
 }
 .wp-block-button.is-style-outline > .wp-block-button__link:hover,
 .wp-block-button__link.is-style-outline:hover,
 .btn-secondary:hover,
 .yea-academy-secondary:hover,
-.yac-portal .yac-secondary:hover { color: var(--color-ink); background: rgb(15 29 36 / 0.04); border-color: rgb(15 29 36 / 0.22); }
+.yac-portal .yac-secondary:hover { color: var(--color-deep); background: var(--color-mint); }
 
-/* Buttons on the dark call-to-action band */
-.cta-band .wp-block-button__link, .cta-banner-premium .wp-block-button__link { color: var(--color-ink); background: #fff; }
-.cta-band .wp-block-button__link:hover, .cta-banner-premium .wp-block-button__link:hover { color: var(--color-ink); background: rgb(255 255 255 / 0.88); }
-.cta-band .is-style-outline > .wp-block-button__link, .cta-banner-premium .is-style-outline > .wp-block-button__link { color: #fff; background: transparent; border-color: rgb(255 255 255 / 0.28); }
-.cta-band .is-style-outline > .wp-block-button__link:hover, .cta-banner-premium .is-style-outline > .wp-block-button__link:hover { color: #fff; background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.45); }
+/* On deep teal fields: mint primary, translucent secondary */
+:is(.hero, .cta-band, .cta-banner-premium) .wp-block-button__link { color: var(--color-deep); background: var(--color-mint); }
+:is(.hero, .cta-band, .cta-banner-premium) .wp-block-button__link:hover { color: var(--color-deep); background: var(--color-mint-strong); }
+:is(.hero, .cta-band, .cta-banner-premium) .is-style-outline > .wp-block-button__link { color: #fff; background: rgb(255 255 255 / 0.1); }
+:is(.hero, .cta-band, .cta-banner-premium) .is-style-outline > .wp-block-button__link:hover { color: #fff; background: rgb(255 255 255 / 0.18); }
 
 /* Respect editor-chosen button colours */
 .wp-block-button__link.has-background { background-image: none; }

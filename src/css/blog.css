@@ -3,7 +3,7 @@
 .posts-grid, .wp-block-post-template.posts-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: clamp(32px, 4vw, 48px) clamp(16px, 2vw, 28px);
   list-style: none; margin: 0; padding: 0;
 }
 .posts-grid > li { margin: 0 !important; min-width: 0; display: flex; }
@@ -12,23 +12,20 @@
 
 .post-card {
   position: relative; display: flex; flex-direction: column; width: 100%; margin: 0;
-  border-radius: var(--radius-xl); overflow: hidden;
-  background: var(--glass-bg); border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-glass);
-  transition: box-shadow .2s ease, background-color .2s ease;
+  border: 0; border-radius: 0; overflow: visible; background: none; box-shadow: none;
 }
-.post-card:hover { background: var(--glass-bg-strong); box-shadow: var(--glass-highlight), 0 0 0 1px rgb(53 140 157 / 0.18), var(--shadow-glass-lg); }
-.post-card-image, .post-card .wp-block-post-featured-image { margin: 6px 6px 0 !important; aspect-ratio: 16 / 10; overflow: hidden; border-radius: calc(var(--radius-xl) - 6px); background: var(--color-brand-100); }
+.post-card-image, .post-card .wp-block-post-featured-image { margin: 0 !important; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-brand-100); }
 .post-card-image a { display: block; height: 100%; }
-.post-card-image img, .post-card .wp-block-post-featured-image img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0; transition: transform .4s ease; }
-.post-card-content { display: flex; flex-direction: column; flex: 1; gap: 8px; margin: 0; padding: 14px 16px 16px; }
+.post-card-image img, .post-card .wp-block-post-featured-image img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .post-card:hover .post-card-image img, .post-card:hover .wp-block-post-featured-image img { transform: scale(1.04); } }
+.post-card-content { display: flex; flex-direction: column; flex: 1; gap: 10px; margin: 0; padding: 18px 0 0; }
 .post-card-content > * { margin: 0 !important; }
-.post-card .wp-block-post-title { font-size: 1rem; line-height: 1.35; font-weight: 650; letter-spacing: -0.012em; }
+.post-card .wp-block-post-title { font-size: clamp(1.125rem, 1rem + .4vw, 1.375rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; }
 .post-card .wp-block-post-title a { color: var(--color-ink); }
 .post-card .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .post-card .wp-block-post-title a:hover { color: var(--color-brand-700); }
 .post-card .category { position: relative; z-index: 2; }
-.post-card .excerpt, .post-card .wp-block-post-excerpt { font-size: .8125rem; line-height: 1.55; color: var(--color-muted); }
+.post-card .excerpt, .post-card .wp-block-post-excerpt { font-size: .9375rem; line-height: 1.55; color: var(--color-muted); }
 .post-card .wp-block-post-excerpt__excerpt { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .post-card .wp-block-post-excerpt__more-text { display: none; }
 .post-card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: auto !important; padding-top: 6px; font-size: .75rem; color: var(--color-muted); }

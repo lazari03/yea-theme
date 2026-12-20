@@ -56,6 +56,7 @@ function yea_enqueue_scripts() {
 	}
 
 	wp_enqueue_script( 'yea-navigation', yea_asset_url( 'js/navigation.js' ), array(), yea_asset_version( 'js/navigation.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	wp_enqueue_script( 'yea-motion', yea_asset_url( 'js/motion.js' ), array(), yea_asset_version( 'js/motion.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	wp_enqueue_script( 'yea-theme', yea_asset_url( 'js/theme.js' ), array(), yea_asset_version( 'js/theme.js' ), true );
 	wp_localize_script( 'yea-theme', 'yeaOptions', array(
 		'openMenu'      => __( 'Open menu', 'yea-theme' ),

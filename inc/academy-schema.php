@@ -83,6 +83,28 @@ function yea_programme_fact( $facts, $words ) {
 }
 
 /**
+ * The yea-academy course behind a programme page (course slug = "yac-" + page slug).
+ *
+ * @param WP_Post $post Page.
+ * @return WP_Post|null
+ */
+function yea_programme_course_post( $post ) {
+	if ( ! post_type_exists( 'yea_course' ) || '' === $post->post_name ) {
+		return null;
+	}
+	$found = get_posts(
+		array(
+			'post_type'      => 'yea_course',
+			'name'           => 'yac-' . $post->post_name,
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'no_found_rows'  => true,
+		)
+	);
+	return $found ? $found[0] : null;
+}
+
+/**
  * Build the Course object for a programme page.
  *
  * @param WP_Post $post Page.
@@ -90,12 +112,16 @@ function yea_programme_fact( $facts, $words ) {
  */
 function yea_programme_course_schema( $post ) {
 	$content = (string) $post->post_content;
-	if ( false === strpos( $content, 'yea-programme-facts' ) ) {
+	$course_post = yea_programme_course_post( $post );
+	if ( false === strpos( $content, 'yea-programme-facts' ) && ! $course_post ) {
 		return null;
 	}
 
 	$facts       = yea_programme_facts( $content );
 	$description = has_excerpt( $post ) ? get_the_excerpt( $post ) : '';
+	if ( '' === $description && $course_post && has_excerpt( $course_post ) ) {
+		$description = yea_schema_text( get_the_excerpt( $course_post ) );
+	}
 	if ( '' === $description && preg_match( '#<p class="yea-programme-lead">(.*?)</p>#su', $content, $lead ) ) {
 		$description = yea_schema_text( $lead[1] );
 	}

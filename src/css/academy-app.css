@@ -226,25 +226,25 @@ html body .yac-academy-shell .yac-workspace-content :is(div, nav, p, ul):has(> a
 html body .yac-academy-shell .yac-workspace-content > h2 { margin-top: 24px; font-size: clamp(1.25rem, 1rem + .8vw, 1.625rem); color: var(--color-deep); }
 
 /* "Go to date": label, date field and button on one line */
-html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) {
+html body .yac-academy-shell .yac-workspace-content form[method="get"]:has(input[type="date"]) {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
   width: fit-content; max-width: 100%; padding: 8px 8px 8px 18px; border-radius: 999px; background: #fff;
   box-shadow: 0 1px 2px rgb(15 29 36 / 0.04);
 }
-html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) label { margin: 0; font-size: .875rem; font-weight: 600; color: var(--color-ink); }
-html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) :is(p, div):not(:has(input, button)) { margin: 0; }
-html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) :is(p, div) { display: contents; }
-html body .yac-academy-shell .yac-workspace-content form input[type="date"] {
+html body .yac-academy-shell .yac-workspace-content form[method="get"]:has(input[type="date"]) label { margin: 0; font-size: .875rem; font-weight: 600; color: var(--color-ink); }
+html body .yac-academy-shell .yac-workspace-content form[method="get"]:has(input[type="date"]) :is(p, div):not(:has(input, button)) { margin: 0; }
+html body .yac-academy-shell .yac-workspace-content form[method="get"]:has(input[type="date"]) :is(p, div) { display: contents; }
+html body .yac-academy-shell .yac-workspace-content form[method="get"] input[type="date"] {
   width: auto; min-width: 170px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px;
   font: 500 .9375rem var(--font-sans); color: var(--color-ink); background: var(--color-canvas-soft); box-shadow: none;
 }
-html body .yac-academy-shell .yac-workspace-content form input[type="date"]:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--color-deep); background: #fff; }
-html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) :is(button, input[type="submit"], a) {
+html body .yac-academy-shell .yac-workspace-content form[method="get"] input[type="date"]:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--color-deep); background: #fff; }
+html body .yac-academy-shell .yac-workspace-content form[method="get"]:has(input[type="date"]) :is(button, input[type="submit"], a) {
   display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; margin: 0;
   border: 0; border-radius: 999px; font: 500 .9375rem var(--font-sans); text-decoration: none;
   color: #fff; background: var(--color-deep); cursor: pointer;
 }
-html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) :is(button, input[type="submit"], a):hover { background: var(--color-brand-700); }
+html body .yac-academy-shell .yac-workspace-content form[method="get"]:has(input[type="date"]) :is(button, input[type="submit"], a):hover { background: var(--color-brand-700); }
 
 /* Empty states */
 html body .yac-academy-shell .yac-workspace-content > p:only-of-type,
@@ -260,8 +260,8 @@ html body .yac-academy-shell .yac-calendar-day h4 { font-weight: 600; }
 
 @media (max-width: 1023px) {
   html body .yac-academy-shell .yac-workspace-content :is(div, nav, p, ul):has(> a + a):not(:has(> :not(a))):not(.yac-filters):not(.yac-cta-actions):not(.yac-access-tags):not(.yac-course-grid) { margin: 0 0 8px; }
-  html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) { width: 100%; border-radius: 20px; }
-  html body .yac-academy-shell .yac-workspace-content form input[type="date"] { flex: 1 1 140px; min-width: 0; }
+  html body .yac-academy-shell .yac-workspace-content form[method="get"]:has(input[type="date"]) { width: 100%; border-radius: 20px; }
+  html body .yac-academy-shell .yac-workspace-content form[method="get"] input[type="date"] { flex: 1 1 140px; min-width: 0; }
   /* A week with nothing on: keep the days visible as a compact strip instead of hiding them all. */
   html body .yac-academy-shell .yac-calendar-grid:not(:has(.yac-calendar-event)) { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   html body .yac-academy-shell .yac-calendar-grid:not(:has(.yac-calendar-event)) .yac-calendar-day { display: grid; grid-template-columns: 1fr; place-items: center; min-height: 56px; padding: 6px 2px; }

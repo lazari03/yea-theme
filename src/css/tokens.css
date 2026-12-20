@@ -20,7 +20,7 @@
   --color-ink: #0f1d24;
   --color-ink-soft: #33454f;
   --color-muted: #5b6b75;
-  --color-canvas: #f7f8f9;
+  --color-canvas: #ffffff;
 
   --radius-xs: 8px;
   --radius-sm: 10px;
@@ -93,7 +93,7 @@
 
   /* Compact rhythm */
   --gutter: clamp(16px, 4vw, 32px);
-  --section-y: clamp(44px, 6vw, 80px);
+  --section-y: clamp(64px, 9vw, 128px);
   --stack: 1rem;
   --header-h: 64px;
   --focus: 0 0 0 3px rgb(53 140 157 / 0.3);

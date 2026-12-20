@@ -42,7 +42,7 @@ body.yac-academy-page .editorial-content > p:first-child, body.page-id-4639 .edi
 body .yac-portal { box-sizing: border-box; width: 100%; max-width: none !important; margin: 0 0 24px !important; padding: 0; min-width: 0; text-align: left; color: var(--color-ink); }
 body .yac-portal *, body .yac-portal *::before, body .yac-portal *::after { box-sizing: border-box; }
 body .yac-portal h1, body .yac-portal h2, body .yac-programme-cta h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; color: var(--color-ink); overflow-wrap: anywhere; }
-body .yac-portal h1 { font-size: clamp(1.875rem, 1.3rem + 2.2vw, 2.75rem); margin: 0 0 10px; }
+body .yac-portal h1 { font-size: clamp(2.25rem, 1.3rem + 3vw, 3.75rem); line-height: 1; letter-spacing: -0.045em; margin: 0 0 14px; }
 body .yac-portal h2 { font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem); margin: 6px 0 10px; }
 body .yac-portal p, body .yac-programme-cta p { font-size: .875rem; line-height: 1.6; }
 body .yac-portal .yac-kicker { display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .01em; text-transform: none; color: var(--color-brand-700); }

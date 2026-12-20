@@ -1,25 +1,21 @@
 /* Directory footer: one glass sheet with brand, social links and the programme map. */
 .site-footer {
   margin-top: auto;
-  padding: var(--section-y) 0 20px;
-  background: none;
-  color: var(--color-ink);
+  padding: clamp(56px, 7vw, 96px) 0 28px;
+  background: var(--color-ink);
+  color: #fff;
   border: 0;
+  --line: rgb(255 255 255 / 0.12);
+  --color-muted: rgb(255 255 255 / 0.6);
+  --color-ink-soft: rgb(255 255 255 / 0.85);
 }
-.site-footer > .container {
-  padding: clamp(22px, 3vw, 36px);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-glass);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-}
+.site-footer > .container { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.site-footer a:hover, .site-footer h3 a:hover { color: #fff !important; }
 
 .yea-directory-intro { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .yea-directory-brand { max-width: 420px; }
 .yea-directory-brand .footer-brand-logo { margin-bottom: 10px; line-height: 0; }
-.yea-directory-brand .footer-brand-logo img, .site-footer .footer-brand-logo img { width: auto; height: 36px; max-width: 140px; object-fit: contain; }
+.yea-directory-brand .footer-brand-logo img, .site-footer .footer-brand-logo img { width: auto; height: 48px; max-width: 160px; padding: 6px 8px; border-radius: 10px; background: #fff; object-fit: contain; }
 .yea-directory-brand p { margin: 0; font-size: .8125rem; line-height: 1.55; color: var(--color-muted); }
 
 .footer-follow h4 { margin: 0 0 8px; font-size: .75rem; font-weight: 600; letter-spacing: .02em; color: var(--color-muted); text-transform: none; }
@@ -28,10 +24,10 @@
 .footer-social-link {
   display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 8px;
   border-radius: 999px; font-size: .8125rem; font-weight: 550; color: var(--color-ink-soft);
-  background: rgb(255 255 255 / 0.7); box-shadow: inset 0 0 0 1px rgb(15 40 50 / 0.07), var(--glass-highlight);
+  background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px var(--line);
 }
-.footer-social-link:hover { color: var(--color-brand-800); background: #fff; }
-.footer-social-mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: .625rem; font-weight: 700; color: #fff; background: var(--color-ink); }
+.footer-social-link:hover { color: #fff; background: rgb(255 255 255 / 0.12); }
+.footer-social-mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: .625rem; font-weight: 700; color: var(--color-ink); background: #fff; }
 .footer-social-mark svg { width: 13px; height: 13px; }
 
 .yea-directory-grid {
@@ -43,7 +39,7 @@
 }
 .yea-directory-group { min-width: 0; padding: 0; border: 0; }
 .yea-directory-group h3 { margin: 0 0 8px; font-size: .8125rem; font-weight: 650; letter-spacing: -0.005em; }
-.yea-directory-group h3 a { color: var(--color-ink); }
+.yea-directory-group h3 a { color: #fff; }
 .yea-directory-group h3 a:hover { color: var(--color-brand-700); }
 .yea-directory-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .yea-directory-group li a { display: block; padding: 3px 0; font-size: .8125rem; line-height: 1.45; color: var(--color-muted); overflow-wrap: anywhere; }

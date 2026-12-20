@@ -27,15 +27,7 @@ body {
   isolation: isolate;
 }
 
-/* Neutral canvas with one faint brand wash at the very top. Painted once, never animated. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(80vmax 28vmax at 50% -12%, rgb(53 140 157 / 0.07), transparent 70%), var(--color-canvas);
-}
+/* Plain white ground: colour comes from photography and full-bleed brand fields. */
 
 body.has-modal-open, html.has-modal-open { overflow: hidden; }
 
@@ -58,8 +50,8 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0 0 .5em;
 }
 
-h1 { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem); letter-spacing: -0.03em; }
-h2 { font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem); }
+h1 { font-size: clamp(2.5rem, 1.4rem + 4vw, 4.75rem); line-height: 1; letter-spacing: -0.045em; }
+h2 { font-size: clamp(2rem, 1.2rem + 2.8vw, 3.5rem); line-height: 1.02; letter-spacing: -0.04em; }
 h3 { font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem); font-weight: 600; letter-spacing: -0.015em; }
 h4 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
 h5, h6 { font-size: .9375rem; font-weight: 600; letter-spacing: 0; }

@@ -343,9 +343,7 @@ final class YEA_JSON_Languages {
                 if ( $lang === $code ) { $a->setAttribute( 'aria-current', 'page' ); }
                 $links->appendChild( $a );
             }
-            $credit = $dom->createElement( 'a', 'DB-IP' );
-            $credit->setAttribute( 'href', 'https://db-ip.com/' );
-            $links->appendChild( $credit );
+            // DB-IP attribution (CC BY 4.0) is printed in the theme footer.
             $switcher->appendChild( $links );
             if ( $nav && str_contains( $nav->getAttribute( 'class' ), 'yea-sector-nav' ) ) {
                 $nav->appendChild( $switcher );

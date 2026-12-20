@@ -1897,6 +1897,7 @@ function yea_render_directory_footer($content, $block) {
                 </div>
                 <nav aria-label="<?php esc_attr_e('Legal information', 'yea-theme'); ?>">
                     <?php echo yea_footer_legal_markup(); ?>
+                    <?php if (class_exists('YEA_I18n') || function_exists('yea_i18n_t')) : ?><a class="yea-dbip-credit" href="https://db-ip.com" rel="noopener" translate="no">IP Geolocation by DB-IP</a><?php endif; ?>
                 </nav>
             </div>
         </div>

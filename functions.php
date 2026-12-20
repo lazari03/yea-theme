@@ -19,6 +19,7 @@ require_once get_template_directory() . '/inc/assets.php';
 require_once get_template_directory() . '/inc/hero.php';
 require_once get_template_directory() . '/inc/academy-schema.php';
 require_once get_template_directory() . '/inc/academy-catalogue.php';
+require_once get_template_directory() . '/inc/site-content.php';
 require_once get_template_directory() . '/inc/notion-forms.php';
 
 /**
@@ -1669,18 +1670,10 @@ function yea_render_sector_navigation($content, $block) {
         $label = html_entity_decode(wp_strip_all_tags($item->title), ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8');
         // Signed-in students see where the button takes them, not "Login".
         if (false !== strpos($class, 'yea-academy-cta') && is_user_logged_in()) {
-            $label = __('My Academy', 'yea-theme');
+            $label = yea_text('yea_nav_academy_signed_in');
         }
         return '<a class="' . esc_attr($class) . '" href="' . esc_url($item->url) . '"' . ($current ? ' aria-current="page"' : '') . $target . '>' . esc_html($label) . '</a>';
     };
-    $desc = array(
-        'yea-after-school' => __('Academic support and peer learning.', 'yea-theme'),
-        'yea-tech' => __('Coding, technology and innovation.', 'yea-theme'),
-        'yea-entrepreneurship' => __('Business ideas, skills and opportunities.', 'yea-theme'),
-        'yea-social-activities' => __('Community support and social impact.', 'yea-theme'),
-        'yea-international' => __('Youth mobility and cooperation.', 'yea-theme'),
-        'yea-voices' => __('Ideas, conversations and public dialogue.', 'yea-theme'),
-    );
     $uid = wp_unique_id('yea-sector-nav-');
     ob_start();
     ?>
@@ -1701,7 +1694,7 @@ function yea_render_sector_navigation($content, $block) {
                 <?php if ($children) : ?>
                     <div class="yea-sector-panel" id="<?php echo esc_attr($panel_id); ?>" hidden>
                         <div class="yea-sector-panel-inner">
-                            <div class="yea-sector-eyebrow"><?php esc_html_e('Explore our programmes', 'yea-theme'); ?></div>
+                            <div class="yea-sector-eyebrow"><?php echo esc_html(yea_text('yea_nav_panel_eyebrow')); ?></div>
                             <ul class="yea-sector-grid">
                                 <?php foreach ($children as $sector) :
                                     $programmes = $groups[(int) $sector->ID] ?? array();
@@ -1709,7 +1702,7 @@ function yea_render_sector_navigation($content, $block) {
                                     ?>
                                     <li class="yea-sector-column">
                                         <?php echo $link($sector, 'yea-sector-heading'); ?>
-                                        <?php if (isset($desc[$slug])) : ?><p class="yea-sector-description"><?php echo esc_html($desc[$slug]); ?></p><?php endif; ?>
+                                        <?php if ($sector_desc = yea_sector_description($sector)) : ?><p class="yea-sector-description"><?php echo esc_html($sector_desc); ?></p><?php endif; ?>
                                         <?php if ($programmes) : ?>
                                             <ul class="yea-sector-programmes">
                                                 <?php foreach ($programmes as $programme) : ?>
@@ -1856,31 +1849,20 @@ function yea_academy_programme_cta($content) {
             }
         }
     }
-    if (!$programme || strpos($content, 'yea-academy-programme-cta') !== false) return $content;
+    if (!$programme || !yea_text_enabled('yea_programme_cta_show') || strpos($content, 'yea-academy-programme-cta') !== false) return $content;
     return $content . '<aside class="yea-academy-programme-cta"><div><h2>' .
-        esc_html__('Discover YEA! Academy', 'yea-theme') . '</h2><p>' .
-        esc_html__('Explore programmes and sign in to your account. Online course enrolment will be introduced in a future release.', 'yea-theme') .
+        esc_html(yea_text('yea_programme_cta_title')) . '</h2><p>' .
+        esc_html(yea_text('yea_programme_cta_text')) .
         '</p></div><a class="yea-academy-button" href="' . esc_url($url) . '">' .
-        esc_html__('Academy Login', 'yea-theme') . '</a></aside>';
+        esc_html(yea_text('yea_programme_cta_button')) . '</a></aside>';
 }
 add_filter('the_content', 'yea_academy_programme_cta', 25);
 
-/* Expanded footer follows the same WordPress-managed sector menu as the header. */
-function yea_academy_footer_group($heading, $links) {
-    $html = '';
-    foreach ($links as $slug => $label) {
-        $url = yea_academy_page_url($slug);
-        if ($url) $html .= '<li><a href="' . esc_url($url) . '">' . esc_html($label) . '</a></li>';
-    }
-    if (!$html) return;
-    echo '<section class="yea-directory-group"><h3>' . esc_html($heading) . '</h3><ul>' . $html . '</ul></section>';
-}
-
+/* Expanded footer: sectors from the main menu, columns and legal links from Appearance > Menus (inc/site-content.php). */
 function yea_render_directory_footer($content, $block) {
     if (($block['blockName'] ?? '') !== 'core/template-part' ||
         ($block['attrs']['slug'] ?? '') !== 'footer') return $content;
-    $sectors = yea_academy_sectors();
-    if (!$sectors) return $content;
+    $sectors = yea_text_enabled('yea_footer_sectors') ? yea_academy_sectors() : array();
     ob_start();
     ?>
     <footer class="wp-block-group site-footer yea-directory-footer">
@@ -1892,7 +1874,7 @@ function yea_render_directory_footer($content, $block) {
                     <?php else : ?>
                         <a href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html(get_bloginfo('name')); ?></a>
                     <?php endif; ?>
-                    <p><?php esc_html_e('Young Entrepreneurs Albania — education, entrepreneurship, innovation and social responsibility.', 'yea-theme'); ?></p>
+                    <?php if ($blurb = yea_text('yea_footer_blurb')) : ?><p><?php echo esc_html($blurb); ?></p><?php endif; ?>
                 </div>
                 <div class="yea-directory-social"><?php echo yea_footer_follow_shortcode(); ?></div>
             </div>
@@ -1907,21 +1889,15 @@ function yea_render_directory_footer($content, $block) {
                         </ul>
                     </section>
                 <?php endforeach; ?>
-                <?php yea_academy_footer_group(__('Organisation', 'yea-theme'), array('about'=>__('About YEA!', 'yea-theme'), 'team'=>__('Our team', 'yea-theme'), 'contact-2'=>__('Contact', 'yea-theme'))); ?>
-                <?php yea_academy_footer_group(__('Academy', 'yea-theme'), array('academy'=>__('Academy Login', 'yea-theme'), 'projects'=>__('All programmes', 'yea-theme'), 'yea-certificate-validator'=>__('Certificate validator', 'yea-theme'))); ?>
-                <?php yea_academy_footer_group(__('Resources', 'yea-theme'), array('blog'=>__('Blog', 'yea-theme'), 'latest-news'=>__('Latest news', 'yea-theme'), 'learning-resources'=>__('Learning resources', 'yea-theme'))); ?>
+                <?php echo yea_footer_columns_markup(); ?>
             </nav>
             <div class="yea-directory-bottom">
                 <div>
-                    <p><?php echo esc_html(sprintf(__('© %s Young Entrepreneurs Albania', 'yea-theme'), wp_date('Y'))); ?></p>
+                    <p><?php echo esc_html(yea_text('yea_footer_copyright')); ?></p>
                     <small><?php echo esc_html(get_theme_mod('yea_footer_text', __('Built for community, trust, and visible impact.', 'yea-theme'))); ?></small>
                 </div>
                 <nav aria-label="<?php esc_attr_e('Legal information', 'yea-theme'); ?>">
-                    <?php foreach (array('privacy-policy'=>__('Privacy Policy', 'yea-theme'), 'terms-and-conditions'=>__('Terms & Conditions', 'yea-theme'), 'cookie-policy'=>__('Cookie Policy', 'yea-theme')) as $slug => $label) :
-                        $url = yea_academy_page_url($slug);
-                        if (!$url) continue; ?>
-                        <a href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
-                    <?php endforeach; ?>
+                    <?php echo yea_footer_legal_markup(); ?>
                     <?php if (class_exists('YEA_I18n') || function_exists('yea_i18n_t')) : ?><a class="yea-dbip-credit" href="https://db-ip.com" rel="noopener" translate="no">IP Geolocation by DB-IP</a><?php endif; ?>
                 </nav>
             </div>

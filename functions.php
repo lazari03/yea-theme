@@ -1665,7 +1665,12 @@ function yea_render_sector_navigation($content, $block) {
         if ($class === 'yea-sector-mainlink' && $item->type === 'post_type' && get_post_field('post_name', $item->object_id) === 'academy') {
             $class .= ' yea-academy-cta';
         }
-        return '<a class="' . esc_attr($class) . '" href="' . esc_url($item->url) . '"' . ($current ? ' aria-current="page"' : '') . $target . '>' . esc_html(html_entity_decode(wp_strip_all_tags($item->title), ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8')) . '</a>';
+        $label = html_entity_decode(wp_strip_all_tags($item->title), ENT_QUOTES, get_bloginfo('charset') ?: 'UTF-8');
+        // Signed-in students see where the button takes them, not "Login".
+        if (false !== strpos($class, 'yea-academy-cta') && is_user_logged_in()) {
+            $label = __('My Academy', 'yea-theme');
+        }
+        return '<a class="' . esc_attr($class) . '" href="' . esc_url($item->url) . '"' . ($current ? ' aria-current="page"' : '') . $target . '>' . esc_html($label) . '</a>';
     };
     $desc = array(
         'yea-after-school' => __('Academic support and peer learning.', 'yea-theme'),

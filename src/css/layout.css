@@ -82,10 +82,10 @@
 .editorial-hero, .title-hero, .page-hero, .directory-header {
   --head-pad: clamp(48px, 6vw, 88px);
   position: relative;
-  margin: calc(-1 * (var(--header-h) + 18px)) clamp(8px, 1.4vw, 20px) 0;
+  margin: calc(-1 * (var(--header-h) + 2px)) 0 0 !important;
   padding: calc(var(--header-h) + clamp(56px, 7vw, 112px)) var(--gutter) var(--head-pad);
   border: 0;
-  border-radius: clamp(20px, 2.4vw, 36px);
+  border-radius: 0 0 clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px);
   background: var(--color-deep);
   color: #fff;
   text-align: center;

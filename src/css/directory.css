@@ -1,6 +1,6 @@
 /* Programme directory page (search, category filters, cards). */
 .project-directory { padding-block: 0; }
-.directory-header { width: calc(100vw - 2 * clamp(8px, 1.4vw, 20px)); margin-left: calc(50% - 50vw + clamp(8px, 1.4vw, 20px)) !important; margin-bottom: clamp(32px, 4vw, 56px); }
+.directory-header { width: 100vw; margin-left: calc(50% - 50vw) !important; margin-bottom: clamp(32px, 4vw, 56px); }
 .directory-header > * { margin-inline: auto; }
 .project-directory [hidden], .directory-tools[hidden] { display: none !important; }
 

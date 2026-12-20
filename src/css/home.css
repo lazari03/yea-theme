@@ -4,14 +4,14 @@
 
 /* Hero: a deep teal panel running up behind the header. Copy and key figures on the
    left, the lead photo filling the right column. */
-.hero { position: relative; padding: 0 clamp(8px, 1.4vw, 20px); margin-top: calc(-1 * (var(--header-h) + 18px)); }
+.hero { position: relative; padding: 0; margin-top: calc(-1 * (var(--header-h) + 2px)) !important; }
 .hero-grid.wp-block-columns {
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: stretch; gap: clamp(32px, 4vw, 72px);
-  width: min(1480px, 100%); margin: 0 auto;
-  min-height: min(calc(100svh - 24px), 880px);
-  padding: calc(var(--header-h) + clamp(40px, 5vw, 72px)) clamp(20px, 4vw, 64px) clamp(20px, 4vw, 64px);
-  border-radius: clamp(20px, 2.4vw, 36px);
+  width: 100%; margin: 0;
+  min-height: min(100svh, 920px);
+  padding: calc(var(--header-h) + clamp(48px, 6vw, 96px)) max(var(--gutter), calc((100% - var(--max)) / 2)) clamp(48px, 6vw, 88px);
+  border-radius: 0 0 clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px);
   background: var(--color-deep);
   color: #fff;
   text-align: left;
@@ -43,16 +43,18 @@
 .mini-proof > .wp-block-group { margin: 0; padding: 0 clamp(16px, 2.4vw, 36px) 0 0; border: 0; }
 .mini-proof > .wp-block-group + .wp-block-group { padding-left: clamp(16px, 2.4vw, 36px); border-left: 1px solid rgb(255 255 255 / 0.14); }
 .mini-proof p { margin: 0; font-size: .875rem; line-height: 1.4; color: rgb(255 255 255 / 0.65); }
-.mini-proof strong { display: block; margin-bottom: 6px; font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: #fff; }
+.mini-proof strong { display: block; white-space: nowrap; margin-bottom: 6px; font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: #fff; }
 
 /* The photo bleeds to the panel's right edge and dissolves into the teal on its left. */
 .hero-copy-column { position: relative; z-index: 1; }
-.hero-visual-column { position: absolute !important; top: 0; right: 0; bottom: 0; width: 60%; z-index: 0; }
+.hero-visual-column { position: absolute !important; top: 0; right: 0; bottom: 0; width: 58%; z-index: 0; }
 .hero-visual { position: absolute; inset: 0; margin: 0; }
 .hero-visual > * { margin: 0 !important; }
 .hero-visual .hero-card-lg { position: absolute; inset: 0; overflow: hidden; border-radius: 0; background: none; }
 .hero-visual .hero-card-lg img {
   width: 100% !important; height: 100% !important; object-fit: cover; object-position: 60% 80%;
+}
+.hero-visual .hero-card-lg {
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / .35) 22%, #000 55%);
   mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / .35) 22%, #000 55%);
 }
@@ -61,8 +63,9 @@
   background: linear-gradient(0deg, rgb(18 58 67 / .55) 0%, rgb(18 58 67 / 0) 35%), linear-gradient(180deg, rgb(18 58 67 / .45) 0%, rgb(18 58 67 / 0) 30%);
 }
 .hero-visual .hero-card-sm, .hero-badge { display: none !important; }
+@media (min-width: 961px) { .hero-visual .hero-card-lg img:not(.yea-hero-photo) { transform: scale(1.2); transform-origin: 60% 96%; } }
 .floating-chip {
-  position: absolute; z-index: 2; right: clamp(20px, 4vw, 64px); bottom: clamp(20px, 4vw, 64px); margin: 0 !important;
+  position: absolute; z-index: 2; right: max(var(--gutter), calc((100vw - var(--max)) / 2)); bottom: clamp(24px, 4vw, 56px); margin: 0 !important;
   padding: 10px 16px; border-radius: 999px; background: rgb(255 255 255 / 0.14);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
@@ -71,12 +74,11 @@
 
 @media (max-width: 960px) {
   .hero-grid.wp-block-columns { grid-template-columns: 1fr; min-height: 0; padding-bottom: 0; gap: 0; }
-  .hero-visual-column { position: relative !important; width: auto; margin: 8px calc(-1 * clamp(20px, 4vw, 64px)) 0 !important; aspect-ratio: 16 / 10; }
-  .hero-visual .hero-card-lg img { -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / .4) 25%, #000 60%); mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / .4) 25%, #000 60%); }
+  .hero-visual-column { position: relative !important; width: auto; margin: 8px calc(-1 * var(--gutter)) 0 !important; aspect-ratio: 16 / 10; }
+  .hero-visual .hero-card-lg { -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / .4) 25%, #000 60%); mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / .4) 25%, #000 60%); }
 }
 @media (max-width: 600px) {
-  .hero-grid.wp-block-columns { padding-inline: 18px; }
-  .hero-visual-column { margin-inline: -18px !important; }
+  .hero-grid.wp-block-columns { padding-inline: var(--gutter); }
   .hero .wp-block-buttons { flex-direction: column; align-items: stretch; }
   .mini-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mini-proof > .wp-block-group { padding-right: 10px; }

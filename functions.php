@@ -17,6 +17,7 @@ require_once get_template_directory() . '/inc/award-delivery.php';
 require_once get_template_directory() . '/inc/security.php';
 require_once get_template_directory() . '/inc/assets.php';
 require_once get_template_directory() . '/inc/hero.php';
+require_once get_template_directory() . '/inc/academy-schema.php';
 
 /**
  * Theme Setup

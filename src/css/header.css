@@ -223,21 +223,21 @@ body > .site-header {
 
 /* Over the deep teal page heads the header dissolves into the field: no pill, white
    type, mint call to action. It becomes the white pill again once the page scrolls. */
-body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) { --nav-ink: #fff; }
-body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) .header-inner::before { background: rgb(255 255 255 / 0); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) .header-inner { padding-left: 0; padding-right: 0; }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) { --nav-ink: #fff; }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .header-inner::before { background: rgb(255 255 255 / 0); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .header-inner { padding-left: 0; padding-right: 0; }
 .site-header .header-inner { transition: padding .35s ease; }
 .site-header .header-inner::before { transition: background-color .35s ease, box-shadow .35s ease; }
-body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) :is(.yea-language-switcher summary, .yea-sector-mobile) { color: #fff; }
-body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) :is(.yea-language-switcher summary:hover, .yea-sector-mobile:hover) { background: rgb(255 255 255 / 0.1); }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) :is(.yea-language-switcher summary, .yea-sector-mobile) { color: #fff; }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) :is(.yea-language-switcher summary:hover, .yea-sector-mobile:hover) { background: rgb(255 255 255 / 0.1); }
 @media (min-width: 1025px) {
-  body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) :is(.yea-sector-mainlink:not(.yea-academy-cta), .yea-sector-toggle) { color: rgb(255 255 255 / 0.88); }
-  body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) .yea-sector-mainlink:not(.yea-academy-cta):hover { color: #fff; }
-  body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) :is(.yea-sector-topline:hover, .yea-sector-top:not(.has-sectors) .yea-sector-mainlink[aria-current="page"]:not(.yea-academy-cta)) { background: rgb(255 255 255 / 0.1); }
-  body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) .yea-sector-nav .yea-academy-cta { color: var(--color-deep); background: var(--color-mint); }
-  body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) .yea-sector-nav .yea-academy-cta:hover { color: var(--color-deep); background: var(--color-mint-strong); }
+  :is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) :is(.yea-sector-mainlink:not(.yea-academy-cta), .yea-sector-toggle) { color: rgb(255 255 255 / 0.88); }
+  :is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .yea-sector-mainlink:not(.yea-academy-cta):hover { color: #fff; }
+  :is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) :is(.yea-sector-topline:hover, .yea-sector-top:not(.has-sectors) .yea-sector-mainlink[aria-current="page"]:not(.yea-academy-cta)) { background: rgb(255 255 255 / 0.1); }
+  :is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .yea-sector-nav .yea-academy-cta { color: var(--color-deep); background: var(--color-mint); }
+  :is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .yea-sector-nav .yea-academy-cta:hover { color: var(--color-deep); background: var(--color-mint-strong); }
 }
 /* Logo: the light version (white wordmark) is used wherever the logo sits on the teal. */
 .custom-logo-link .yea-logo-light { display: none; }
-body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) .custom-logo-link .custom-logo:not(.yea-logo-light) { display: none; }
-body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)) .site-header:not(.scrolled) .custom-logo-link .yea-logo-light { display: block; }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .custom-logo-link .custom-logo:not(.yea-logo-light) { display: none; }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .custom-logo-link .yea-logo-light { display: block; }

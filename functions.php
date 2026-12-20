@@ -22,6 +22,7 @@ require_once get_template_directory() . '/inc/academy-catalogue.php';
 require_once get_template_directory() . '/inc/site-content.php';
 require_once get_template_directory() . '/inc/notion-forms.php';
 require_once get_template_directory() . '/inc/academy-preview.php';
+require_once get_template_directory() . '/inc/academy-source-export.php';
 
 /**
  * Theme Setup

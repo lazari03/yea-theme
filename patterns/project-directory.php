@@ -5,6 +5,10 @@
  * Categories: yea
  * Description: Searchable project cards with accessible category filters.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"project-directory","layout":{"type":"default"}} -->
 <section class="wp-block-group project-directory">

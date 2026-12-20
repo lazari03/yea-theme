@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: FAQ grid using the YEA accordion style on native Gutenberg details blocks.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section","layout":{"type":"default"}} -->
 <section class="wp-block-group section">

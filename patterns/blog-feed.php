@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Latest posts section using the YEA blog card layout and a native Gutenberg Query Loop.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section soft","layout":{"type":"default"}} -->
 <section class="wp-block-group section soft">

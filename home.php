@@ -3,6 +3,10 @@
  * The template for displaying the blog posts page
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 get_header();
 ?>
 

@@ -1,0 +1,141 @@
+/* Design tokens. Values live in :root so every stylesheet (and plugins) can read them;
+   `@theme inline` exposes the same names to Tailwind utilities, used with the tw: prefix
+   in markup (tw:bg-brand-600, tw:rounded-glass, tw:md:grid, ...). */
+:root {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: #eef8fa;
+  --color-brand-100: #d6eef2;
+  --color-brand-200: #afdde6;
+  --color-brand-300: #7ec5d3;
+  --color-brand-400: #4eaabd;
+  --color-brand-500: #358c9d;
+  --color-brand-600: #2b7888;
+  --color-brand-700: #256d7a;
+  --color-brand-800: #1c5560;
+  --color-brand-900: #143f48;
+  --color-brand-950: #0b272d;
+
+  --color-ink: #0f1d24;
+  --color-ink-soft: #33454f;
+  --color-muted: #5b6b75;
+  --color-canvas: #f7f8f9;
+
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-glass: 14px;
+
+  /* Flat by default: cards sit on hairlines, only floating layers (menus) cast a soft shadow. */
+  --shadow-glass: 0 0 #0000;
+  --shadow-glass-lg: 0 1px 2px rgb(15 29 36 / 0.04), 0 12px 32px -12px rgb(15 29 36 / 0.14);
+
+  --blur-glass: 18px;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --color-brand-50: var(--color-brand-50);
+  --color-brand-100: var(--color-brand-100);
+  --color-brand-200: var(--color-brand-200);
+  --color-brand-300: var(--color-brand-300);
+  --color-brand-400: var(--color-brand-400);
+  --color-brand-500: var(--color-brand-500);
+  --color-brand-600: var(--color-brand-600);
+  --color-brand-700: var(--color-brand-700);
+  --color-brand-800: var(--color-brand-800);
+  --color-brand-900: var(--color-brand-900);
+  --color-brand-950: var(--color-brand-950);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-muted: var(--color-muted);
+  --color-canvas: var(--color-canvas);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-glass: var(--radius-glass);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-glass-lg: var(--shadow-glass-lg);
+  --blur-glass: var(--blur-glass);
+}
+
+:root {
+  /* Legacy names kept so saved Site Editor CSS and plugins keep working. */
+  --primary: var(--color-brand-500);
+  --primary-dark: var(--color-brand-700);
+  --primary-light: var(--color-brand-400);
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: rgb(15 29 36 / 0.08);
+  --bg: var(--color-canvas);
+  --card: #fff;
+  --soft: var(--color-brand-50);
+  --radius: var(--radius-lg);
+  --max: 1200px;
+  --shadow: var(--shadow-glass);
+  --shadow-hover: var(--shadow-glass-lg);
+  --transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+
+  /* Liquid glass surfaces */
+  --glass-bg: rgb(255 255 255 / 0.78);
+  --glass-bg-strong: rgb(255 255 255 / 0.9);
+  --glass-bg-dark: rgb(11 39 45 / 0.55);
+  --glass-border: transparent;
+  --glass-edge: rgb(15 29 36 / 0.08);
+  --glass-highlight: 0 0 #0000;
+  --glass-filter: blur(var(--blur-glass)) saturate(1.4);
+
+  /* Compact rhythm */
+  --gutter: clamp(16px, 4vw, 32px);
+  --section-y: clamp(44px, 6vw, 80px);
+  --stack: 1rem;
+  --header-h: 64px;
+  --focus: 0 0 0 3px rgb(53 140 157 / 0.3);
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Legacy family names (hard-coded in saved content and the Academy plugin) now
+   resolve to the same Inter files, so nothing falls back to a system font. */
+@font-face { font-family: "Montserrat"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2-variations"); }
+@font-face { font-family: "Bebas Neue"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2-variations"); }
+
+/* Reusable glass surface. Components below compose it; markup can also use
+   the `glass` / `glass-strong` classes directly. */
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+@utility glass-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-glass-lg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}

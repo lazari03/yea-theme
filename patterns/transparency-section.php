@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Donor-facing reports section with documents and credibility metrics.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","anchor":"transparency","className":"section soft","layout":{"type":"default"}} -->
 <section id="transparency" class="wp-block-group section soft">

@@ -1,0 +1,74 @@
+/* Buttons: flat and quiet. One solid primary, one hairline secondary, one text-style tertiary.
+   No gradients, glows or inset highlights; hover only shifts the fill colour. */
+.wp-block-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.wp-block-buttons > .wp-block-button { margin: 0; }
+
+.wp-block-button__link,
+.wp-element-button,
+.btn,
+.btn-primary,
+.yea-academy-button,
+.wpcf7-submit,
+input[type="submit"],
+button[type="submit"]:not(.yea-sector-toggle):not(.search-submit--icon),
+.wp-block-search__button,
+.wp-block-file__button,
+.yac-portal .yac-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: 500 .875rem/1.2 var(--font-sans);
+  letter-spacing: -0.005em;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  color: #fff;
+  background: var(--color-ink);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.wp-block-button__link:hover,
+.wp-element-button:hover,
+.btn:hover,
+.yea-academy-button:hover,
+.wpcf7-submit:hover,
+input[type="submit"]:hover,
+button[type="submit"]:not(.yea-sector-toggle):not(.search-submit--icon):hover,
+.wp-block-search__button:hover,
+.wp-block-file__button:hover,
+.yac-portal .yac-button:hover {
+  color: #fff;
+  background: var(--color-ink-soft);
+}
+.wp-block-button__link:focus-visible, .wp-element-button:focus-visible, .btn:focus-visible, .yea-academy-button:focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* Secondary: white with a hairline border */
+.wp-block-button.is-style-outline > .wp-block-button__link,
+.wp-block-button__link.is-style-outline,
+.btn-secondary,
+.yea-academy-secondary,
+.yac-portal .yac-secondary {
+  color: var(--color-ink);
+  background: #fff;
+  border: 1px solid rgb(15 29 36 / 0.14);
+}
+.wp-block-button.is-style-outline > .wp-block-button__link:hover,
+.wp-block-button__link.is-style-outline:hover,
+.btn-secondary:hover,
+.yea-academy-secondary:hover,
+.yac-portal .yac-secondary:hover { color: var(--color-ink); background: rgb(15 29 36 / 0.04); border-color: rgb(15 29 36 / 0.22); }
+
+/* Buttons on the dark call-to-action band */
+.cta-band .wp-block-button__link, .cta-banner-premium .wp-block-button__link { color: var(--color-ink); background: #fff; }
+.cta-band .wp-block-button__link:hover, .cta-banner-premium .wp-block-button__link:hover { color: var(--color-ink); background: rgb(255 255 255 / 0.88); }
+.cta-band .is-style-outline > .wp-block-button__link, .cta-banner-premium .is-style-outline > .wp-block-button__link { color: #fff; background: transparent; border-color: rgb(255 255 255 / 0.28); }
+.cta-band .is-style-outline > .wp-block-button__link:hover, .cta-banner-premium .is-style-outline > .wp-block-button__link:hover { color: #fff; background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.45); }
+
+/* Respect editor-chosen button colours */
+.wp-block-button__link.has-background { background-image: none; }

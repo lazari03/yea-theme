@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Editable partner logo wall using native image blocks.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section soft","layout":{"type":"default"}} -->
 <section class="wp-block-group section soft">

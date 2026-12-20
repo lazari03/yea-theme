@@ -1,0 +1,58 @@
+/* Remaining block patterns: team, FAQ/accordion, transparency, donor stats, testimonials. */
+.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.team-card { margin: 0; padding: 8px 8px 14px; text-align: center; border-radius: var(--radius-xl); background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-glass); }
+.team-card figure { margin: 0 0 12px !important; aspect-ratio: 1; overflow: hidden; border-radius: calc(var(--radius-xl) - 8px); }
+.team-card img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0; }
+.team-card h3 { margin: 0; font-size: .9375rem; }
+.team-role { margin: 2px 0 0; font-size: .75rem; color: var(--color-muted); }
+@media (max-width: 900px) { .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Accordion details (core Details block, theme style) */
+.faq-grid, .yea-accordion-stack { display: grid; gap: 8px; }
+.wp-block-details.is-style-yea-accordion, .wp-block-details {
+  margin: 0; padding: 0 16px;
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.62); border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+}
+.wp-block-details > summary { position: relative; padding: 14px 28px 14px 0; font-size: .9375rem; font-weight: 600; color: var(--color-ink); cursor: pointer; list-style: none; }
+.wp-block-details > summary::-webkit-details-marker { display: none; }
+.wp-block-details > summary::after { content: ""; position: absolute; right: 4px; top: 50%; width: 7px; height: 7px; border-right: 1.5px solid var(--color-muted); border-bottom: 1.5px solid var(--color-muted); transform: translateY(-70%) rotate(45deg); transition: transform .15s ease; }
+.wp-block-details[open] > summary::after { transform: translateY(-30%) rotate(225deg); }
+.wp-block-details[open] { padding-bottom: 14px; background: rgb(255 255 255 / 0.8); }
+.wp-block-details > :not(summary) { margin: 0; font-size: .875rem; color: var(--color-ink-soft); }
+.wp-block-details > :not(summary) + :not(summary) { margin-top: 8px; }
+.yea-accordion-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: center; }
+.yea-accordion-copy figure { margin: 16px 0 0 !important; }
+.yea-accordion-copy .wp-block-image img { border-radius: var(--radius-xl); }
+@media (max-width: 860px) { .yea-accordion-feature { grid-template-columns: 1fr; } }
+
+/* Transparency and donor stats */
+.transparency-grid, .donor-stats-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.stats-stack { display: grid; gap: 10px; }
+.stats-panel .stats-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
+.stats-panel .stats-row:last-child { border-bottom: 0; }
+.report-card, .donor-proof-card { margin: 0; padding: 20px; border-radius: var(--radius-lg); background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-glass); }
+.report-card h3, .donor-proof-card h3 { font-size: 1rem; }
+.report-list { display: grid; gap: 6px; }
+.report-item { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: rgb(255 255 255 / 0.65); box-shadow: inset 0 0 0 1px var(--line); font-size: .8125rem; }
+.donor-proof-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .8125rem; color: var(--color-ink-soft); }
+@media (max-width: 860px) { .transparency-grid, .donor-stats-shell { grid-template-columns: 1fr; } }
+
+/* Testimonials */
+.testimonial-card-premium .wp-block-quote { margin: 0; padding: 0; background: none; box-shadow: none; color: #fff; font-size: 1rem; }
+.testimonial-card-premium .yea-component-kicker { color: rgb(255 255 255 / 0.75); background: none; box-shadow: none; }
+.testimonial-meta { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.testimonial-meta figure { margin: 0 !important; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
+.testimonial-meta img { width: 100% !important; height: 100% !important; object-fit: cover; }
+.testimonial-meta h3 { margin: 0; font-size: .875rem; color: #fff; }
+.testimonial-role { margin: 0; font-size: .75rem; color: rgb(255 255 255 / 0.75); }
+
+.cta-badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cta-banner-premium .yea-component-kicker { color: rgb(255 255 255 / 0.75); background: none; box-shadow: none; }
+.cta-banner-premium .yea-component-kicker::before { content: none; }
+.page-starter-columns { align-items: center; }
+.page-starter-columns img { border-radius: var(--radius-xl); }
+
+/* Award portal page keeps its own component stylesheet; align its surface. */
+.award-portal-page .site-main { padding-top: 8px; }

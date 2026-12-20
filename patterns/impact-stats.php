@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Four animated impact cards for key statistics.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","anchor":"impact","className":"section soft","layout":{"type":"default"}} -->
 <section id="impact" class="wp-block-group section soft">

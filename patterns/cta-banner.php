@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Premium CTA banner with editable actions and supporting badges.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section","layout":{"type":"default"}} -->
 <section class="wp-block-group section">

@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: The YEA full-width call to action band.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","anchor":"join","className":"section","layout":{"type":"default"}} -->
 <section id="join" class="wp-block-group section">

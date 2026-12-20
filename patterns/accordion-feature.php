@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Two-column accordion section with editable image, copy, and expandable items.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"tagName":"section","className":"section soft","layout":{"type":"default"}} -->
 <section class="wp-block-group section soft">

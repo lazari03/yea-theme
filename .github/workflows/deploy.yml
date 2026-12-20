@@ -50,6 +50,9 @@ jobs:
       - name: Install validation dependencies
         run: npm ci --ignore-scripts
 
+      - name: Check built CSS is up to date
+        run: npm run build:css && git diff --exit-code -- assets/css/app.css
+
       - name: Validate JavaScript, CSS and navigation
         run: npm test
 
@@ -80,6 +83,8 @@ jobs:
             package.json
             package-lock.json
             README.md
+            src/**
+            node_modules/**
             progress.md
             docs/**
             **/.env

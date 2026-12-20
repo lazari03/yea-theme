@@ -6,6 +6,10 @@
  * Inserter: yes
  * Description: Full editable homepage layout for the static front page.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"className":"ambient-bg","layout":{"type":"default"}} -->
 <div class="wp-block-group ambient-bg"></div>

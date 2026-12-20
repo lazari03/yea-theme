@@ -3,6 +3,10 @@
  * The template for displaying all single posts
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 get_header();
 ?>
 

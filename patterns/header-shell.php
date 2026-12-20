@@ -7,6 +7,10 @@
  * Inserter: yes
  * Description: Editable header layout with logo, navigation, and a single CTA button.
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"className":"container header-inner","layout":{"type":"default"}} -->
 <div class="wp-block-group container header-inner">

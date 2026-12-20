@@ -149,3 +149,72 @@ function yea_hero_replace_image( $block_content, $block ) {
 	return $block_content;
 }
 add_filter( 'render_block_core/image', 'yea_hero_replace_image', 10, 2 );
+
+/**
+ * Light logo for dark backgrounds (the teal page heads and the footer).
+ * Defaults to the bundled white-wordmark version of the YEA! logo; can be replaced
+ * in Appearance > Customize > Site Identity.
+ *
+ * @param WP_Customize_Manager $wp_customize Customizer manager.
+ * @return void
+ */
+function yea_light_logo_customize_register( $wp_customize ) {
+	$wp_customize->add_setting(
+		'yea_logo_light',
+		array(
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+			'transport'         => 'refresh',
+		)
+	);
+
+	$wp_customize->add_control(
+		new WP_Customize_Media_Control(
+			$wp_customize,
+			'yea_logo_light',
+			array(
+				'label'       => __( 'Logo on dark backgrounds', 'yea-theme' ),
+				'description' => __( 'Shown over the teal page header and in the footer. Leave empty to use the built-in light version of the YEA! logo.', 'yea-theme' ),
+				'section'     => 'title_tagline',
+				'mime_type'   => 'image',
+				'priority'    => 9,
+			)
+		)
+	);
+}
+add_action( 'customize_register', 'yea_light_logo_customize_register' );
+
+/**
+ * Add the light logo next to the regular one; CSS shows whichever fits the background.
+ *
+ * @param string $html Custom logo markup.
+ * @return string
+ */
+function yea_add_light_logo( $html ) {
+	if ( '' === $html || false !== strpos( $html, 'yea-logo-light' ) ) {
+		return $html;
+	}
+
+	$attachment_id = absint( get_theme_mod( 'yea_logo_light', 0 ) );
+	if ( $attachment_id && wp_attachment_is_image( $attachment_id ) ) {
+		$light = wp_get_attachment_image(
+			$attachment_id,
+			'medium',
+			false,
+			array(
+				'class'    => 'custom-logo yea-logo-light',
+				'alt'      => '',
+				'decoding' => 'async',
+			)
+		);
+	} else {
+		$light = sprintf(
+			'<img class="custom-logo yea-logo-light" src="%s" width="640" height="254" alt="" decoding="async">',
+			esc_url( get_theme_file_uri( 'assets/images/logo-light.webp' ) )
+		);
+	}
+
+	$updated = preg_replace( '/(<\/a>)\s*$/', $light . '$1', $html, 1 );
+	return is_string( $updated ) ? $updated : $html;
+}
+add_filter( 'get_custom_logo', 'yea_add_light_logo' );

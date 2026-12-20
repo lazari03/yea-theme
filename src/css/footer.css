@@ -16,7 +16,9 @@
 .yea-directory-intro { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .yea-directory-brand { max-width: 420px; }
 .yea-directory-brand .footer-brand-logo { margin-bottom: 10px; line-height: 0; }
-.yea-directory-brand .footer-brand-logo img, .site-footer .footer-brand-logo img { width: auto; height: 48px; max-width: 160px; padding: 6px 8px; border-radius: 10px; background: #fff; object-fit: contain; }
+.yea-directory-brand .footer-brand-logo img, .site-footer .footer-brand-logo img { width: auto; height: 44px; max-width: 160px; object-fit: contain; }
+.site-footer .custom-logo-link .custom-logo:not(.yea-logo-light) { display: none; }
+.site-footer .custom-logo-link .yea-logo-light { display: block; }
 .yea-directory-brand p { margin: 0; font-size: .8125rem; line-height: 1.55; color: var(--color-muted); }
 
 .footer-follow h4 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--color-mint); text-transform: none; }

@@ -117,7 +117,7 @@ function yea_notion_form_label( $title ) {
  * @param string $source     'Website (CF7)' or 'WPForms import'.
  * @return true|WP_Error
  */
-function yea_notion_forms_send( $form_title, $fields, $page_url, $source = 'Website (CF7)' ) {
+function yea_notion_forms_send( $form_title, $fields, $page_url, $source = 'Website (CF7)', $submitted = '' ) {
 	$key = yea_notion_forms_key();
 	if ( '' === $key ) {
 		return new WP_Error( 'yea_notion_no_key', 'No Notion key saved.' );
@@ -172,7 +172,7 @@ function yea_notion_forms_send( $form_title, $fields, $page_url, $source = 'Webs
 		'Name'      => array( 'title' => yea_notion_rich_text( '' !== $name ? $name : ( '' !== $email ? $email : 'Website form' ) ) ),
 		'Form'      => array( 'select' => array( 'name' => str_replace( ',', ' ', yea_notion_form_label( $form_title ) ) ) ),
 		'Source'    => array( 'select' => array( 'name' => $source ) ),
-		'Submitted' => array( 'date' => array( 'start' => gmdate( 'c' ) ) ),
+		'Submitted' => array( 'date' => array( 'start' => $submitted ? $submitted : gmdate( 'c' ) ) ),
 		'Details'   => array( 'rich_text' => yea_notion_rich_text( implode( "\n", $lines ) ) ),
 	);
 	if ( is_email( $email ) ) {
@@ -299,6 +299,128 @@ function yea_notion_forms_wpforms( $fields, $entry, $form_data ) {
 add_action( 'wpforms_process_complete', 'yea_notion_forms_wpforms', 20, 3 );
 
 /**
+ * Copy stored WPForms entries into Notion, oldest first, a batch at a time.
+ * Entries already copied are remembered, so running it again only sends new ones.
+ *
+ * @param int $batch Entries to send in this run.
+ * @return array|WP_Error { sent, failed, skipped, remaining, total, errors }
+ */
+function yea_notion_forms_import_wpforms( $batch = 25 ) {
+	if ( ! function_exists( 'wpforms' ) || ! wpforms()->get( 'entry' ) ) {
+		return new WP_Error( 'yea_no_wpforms_entries', 'WPForms entries are not available (WPForms Pro with entries is required).' );
+	}
+	$handler = wpforms()->get( 'entry' );
+	$done    = (array) get_option( 'yea_notion_forms_imported', array() );
+	$total   = (int) $handler->get_entries( array( 'number' => -1 ), true );
+	$entries = $handler->get_entries( array( 'number' => -1, 'order' => 'ASC', 'orderby' => 'entry_id' ) );
+	$result  = array( 'sent' => 0, 'failed' => 0, 'skipped' => 0, 'remaining' => 0, 'total' => $total, 'errors' => array() );
+	foreach ( (array) $entries as $entry ) {
+		$id = (int) $entry->entry_id;
+		if ( in_array( $id, $done, true ) ) {
+			++$result['skipped'];
+			continue;
+		}
+		if ( $result['sent'] + $result['failed'] >= $batch ) {
+			++$result['remaining'];
+			continue;
+		}
+		$list = array();
+		foreach ( (array) json_decode( (string) $entry->fields, true ) as $field ) {
+			$value = $field['value'] ?? '';
+			if ( is_array( $value ) ) {
+				$value = implode( ', ', array_filter( array_map( 'strval', $value ) ) );
+			}
+			$list[] = array(
+				'key'   => (string) ( $field['name'] ?? '' ),
+				'label' => (string) ( $field['name'] ?? '' ),
+				'value' => trim( wp_strip_all_tags( (string) $value ) ),
+				'type'  => (string) ( $field['type'] ?? 'text' ),
+			);
+		}
+		$title = get_the_title( (int) $entry->form_id );
+		$url   = '';
+		$pages = get_posts( array( 'post_type' => 'page', 'posts_per_page' => 1, 's' => 'wpforms id="' . (int) $entry->form_id . '"', 'fields' => 'ids' ) );
+		if ( $pages ) {
+			$url = get_permalink( $pages[0] );
+		}
+		$date = $entry->date ? gmdate( 'c', strtotime( $entry->date . ' UTC' ) ) : '';
+		$sent = yea_notion_forms_send( $title ? $title : 'WPForms', $list, $url, 'WPForms import', $date );
+		if ( is_wp_error( $sent ) ) {
+			++$result['failed'];
+			$result['errors'][] = '#' . $id . ': ' . $sent->get_error_message();
+			if ( count( $result['errors'] ) >= 3 ) {
+				break; // A key or sharing problem fails every entry; stop early.
+			}
+			continue;
+		}
+		$done[] = $id;
+		++$result['sent'];
+	}
+	update_option( 'yea_notion_forms_imported', $done, false );
+	return $result;
+}
+
+/**
+ * Admin-only REST routes: status, test entry and WPForms import.
+ */
+add_action(
+	'rest_api_init',
+	static function () {
+		$admin = static function () {
+			return current_user_can( 'manage_options' );
+		};
+		register_rest_route(
+			'yea/v1',
+			'/notion-forms/status',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $admin,
+				'callback'            => static function () {
+					return array(
+						'enabled'  => ! get_option( 'yea_notion_forms_off' ),
+						'database' => yea_notion_forms_db(),
+						'has_key'  => '' !== yea_notion_forms_key(),
+						'last'     => get_option( 'yea_notion_forms_last', array() ),
+						'imported' => count( (array) get_option( 'yea_notion_forms_imported', array() ) ),
+					);
+				},
+			)
+		);
+		register_rest_route(
+			'yea/v1',
+			'/notion-forms/test',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => static function () {
+					$r = yea_notion_forms_send(
+						'Contact (test)',
+						array(
+							array( 'key' => 'your-name', 'label' => 'Name', 'value' => 'Test entry from yea.al', 'type' => 'text' ),
+							array( 'key' => 'your-message', 'label' => 'Message', 'value' => 'If you can read this in Notion, website forms are connected.', 'type' => 'textarea' ),
+						),
+						home_url( '/' )
+					);
+					return is_wp_error( $r ) ? $r : array( 'ok' => true );
+				},
+			)
+		);
+		register_rest_route(
+			'yea/v1',
+			'/notion-forms/import-wpforms',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'args'                => array( 'batch' => array( 'type' => 'integer', 'default' => 25, 'minimum' => 1, 'maximum' => 100 ) ),
+				'callback'            => static function ( $request ) {
+					return yea_notion_forms_import_wpforms( (int) $request['batch'] );
+				},
+			)
+		);
+	}
+);
+
+/**
  * Settings > Forms to Notion.
  *
  * @return void
@@ -321,7 +443,12 @@ function yea_notion_forms_screen() {
 	if ( isset( $_POST['yea_notion_forms_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['yea_notion_forms_nonce'] ) ), 'yea_notion_forms' ) ) {
 		update_option( 'yea_notion_forms_db', sanitize_text_field( wp_unslash( $_POST['yea_notion_forms_db'] ?? '' ) ), false );
 		update_option( 'yea_notion_forms_off', empty( $_POST['yea_notion_forms_on'] ) ? 1 : 0, false );
-		if ( ! empty( $_POST['yea_notion_forms_test'] ) ) {
+		if ( ! empty( $_POST['yea_notion_forms_import'] ) ) {
+			$r      = yea_notion_forms_import_wpforms( 50 );
+			$notice = is_wp_error( $r )
+				? '<div class="notice notice-error"><p>' . esc_html( $r->get_error_message() ) . '</p></div>'
+				: '<div class="notice notice-' . ( $r['failed'] ? 'warning' : 'success' ) . '"><p>' . esc_html( sprintf( 'WPForms import: %1$d sent, %2$d failed, %3$d left. %4$s', $r['sent'], $r['failed'], $r['remaining'], implode( ' ', $r['errors'] ) ) ) . '</p></div>';
+		} elseif ( ! empty( $_POST['yea_notion_forms_test'] ) ) {
 			$result = yea_notion_forms_send(
 				'Contact (test)',
 				array(
@@ -361,6 +488,7 @@ function yea_notion_forms_screen() {
 			<p class="submit">
 				<button class="button button-primary" type="submit"><?php esc_html_e( 'Save', 'yea-theme' ); ?></button>
 				<button class="button" type="submit" name="yea_notion_forms_test" value="1"><?php esc_html_e( 'Save and send a test entry', 'yea-theme' ); ?></button>
+				<button class="button" type="submit" name="yea_notion_forms_import" value="1"><?php esc_html_e( 'Copy saved WPForms entries to Notion (50 at a time)', 'yea-theme' ); ?></button>
 			</p>
 		</form>
 	</div>

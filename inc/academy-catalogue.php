@@ -101,23 +101,28 @@ function yea_academy_catalogue_html() {
 				$terms  = get_the_terms( $course, 'yea_course_sector' );
 				$term   = ( $terms && ! is_wp_error( $terms ) ) ? $terms[0] : null;
 				$text   = wp_trim_words( wp_strip_all_tags( get_the_excerpt( $course ) ), 18 );
-				$img    = get_the_post_thumbnail( $course, 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) );
+				// Cards use the branded title tile, not the course photo (stock photos are not wanted here).
+				$img    = '';
 				$title  = get_the_title( $course );
 				?>
 				<article class="yea-programme-card" data-sector="<?php echo esc_attr( $term ? $term->slug : '' ); ?>">
+					<?php
+					$heading = '<h3>' . ( $url ? '<a href="' . esc_url( $url ) . '">' : '' ) . esc_html( $title ) . ( $url ? '</a>' : '' ) . '</h3>';
+					?>
 					<div class="yea-programme-card-media<?php echo $img ? '' : ' is-empty'; ?>">
 						<?php
-						if ( $img ) {
-							echo $img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
-						} else {
-							echo '<span aria-hidden="true">' . esc_html( $title ) . '</span>';
-						}
+						// Without a photo the title sits on the tinted tile, so it is not repeated below.
+						echo $img ? $img : $heading; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above / core markup.
 						?>
 					</div>
 					<?php if ( $term ) : ?>
 						<p class="yea-programme-card-meta"><?php echo esc_html( $term->name ); ?></p>
 					<?php endif; ?>
-					<h3><?php if ( $url ) : ?><a href="<?php echo esc_url( $url ); ?>"><?php endif; ?><?php echo esc_html( $title ); ?><?php if ( $url ) : ?></a><?php endif; ?></h3>
+					<?php
+					if ( $img ) {
+						echo $heading; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+					}
+					?>
 					<?php if ( $text ) : ?>
 						<p><?php echo esc_html( $text ); ?></p>
 					<?php endif; ?>

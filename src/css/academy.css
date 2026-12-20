@@ -237,7 +237,7 @@ html body .editorial-content:has(> .yac-programme-cta) > h2:first-child { margin
 .yea-academy-catalogue-head p { max-width: 46ch; color: var(--color-muted); }
 .yea-programme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(16px, 2vw, 28px); }
 .yea-programme-card { position: relative; margin: 0 !important; }
-.yea-programme-card-media { position: relative; margin: 0 0 14px !important; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-xl); background: var(--color-canvas-soft); }
+.yea-programme-card-media { position: static; margin: 0 0 14px !important; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-xl); background: var(--color-canvas-soft); }
 .yea-programme-card:nth-child(3n + 2) .yea-programme-card-media { background: #e3f6ec; }
 .yea-programme-card:nth-child(3n) .yea-programme-card-media { background: #e7eff1; }
 .yea-programme-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
@@ -268,7 +268,7 @@ html body.yac-academy-page:has(.yac-auth-layout) .yea-academy-catalogue { margin
 .yea-catalogue-filters button[aria-pressed="true"] { color: #fff; background: var(--color-deep); }
 .yea-catalogue-filters button:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 .yea-programme-card[hidden] { display: none; }
-.yea-programme-card-media.is-empty { display: flex; align-items: flex-end; padding: 22px; }
-.yea-programme-card-media.is-empty span { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); line-height: 1.05; letter-spacing: -0.03em; color: var(--color-deep); }
+.yea-programme-card-media.is-empty { display: flex; align-items: flex-end; padding: 20px 22px; aspect-ratio: 16 / 10; }
+.yea-programme-card-media.is-empty h3, .yea-programme-card-media.is-empty h3 a, .yea-programme-card-media.is-empty span { margin: 0 !important; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); line-height: 1.05; letter-spacing: -0.03em; color: var(--color-deep); }
 /* Wider than the reading column so three cards fit side by side. */
 html body.yac-academy-page .editorial-content > .yea-academy-catalogue { width: min(var(--max), calc(100vw - 2 * var(--gutter))); max-width: none; margin-inline: calc(50% - min(var(--max), calc(100vw - 2 * var(--gutter))) / 2) !important; }

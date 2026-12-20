@@ -12,6 +12,7 @@ html body .yac-academy-shell {
   --yac-i-award: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='6'/%3E%3Cpath d='M8.5 14 7 22l5-3 5 3-1.5-8'/%3E%3C/svg%3E");
   --yac-i-user: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E");
   --yac-i-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E");
+  --yac-i-board: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='13' rx='2'/%3E%3Cpath d='M8 21l4-5 4 5M7 8h6M7 11h10'/%3E%3C/svg%3E");
   --yac-i-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E");
 }
 html body .yac-academy-shell :is(.yac-workspace-nav a, .yac-workspace-logout)::before {
@@ -20,7 +21,9 @@ html body .yac-academy-shell :is(.yac-workspace-nav a, .yac-workspace-logout)::b
   -webkit-mask: var(--yac-icon, var(--yac-i-dot)) center / contain no-repeat;
   mask: var(--yac-icon, var(--yac-i-dot)) center / contain no-repeat;
 }
-html body .yac-academy-shell .yac-workspace-nav a:is([href*="catalog"], [href*="course"]:not([href*="my"])) { --yac-icon: var(--yac-i-grid); }
+html body .yac-academy-shell .yac-workspace-nav a { --yac-icon: var(--yac-i-grid); }
+html body .yac-academy-shell .yac-workspace-nav a:is([href*="catalog"], [href*="programme"], [href*="program"], [href*="course"]:not([href*="my"])) { --yac-icon: var(--yac-i-grid); }
+html body .yac-academy-shell .yac-workspace-nav a:is([href*="teach"], [href*="instructor"], [href*="mentor"], [href*="staff"], [href*="panel"], [href*="admin"]) { --yac-icon: var(--yac-i-board); }
 html body .yac-academy-shell .yac-workspace-nav a:is([href*="my-course"], [href*="mycourse"], [href*="dashboard"], [href*="workspace"], [href*="learning"]) { --yac-icon: var(--yac-i-book); }
 html body .yac-academy-shell .yac-workspace-nav a:is([href*="calendar"], [href*="schedule"]) { --yac-icon: var(--yac-i-cal); }
 html body .yac-academy-shell .yac-workspace-nav a:is([href*="certificate"], [href*="cert"]) { --yac-icon: var(--yac-i-award); }
@@ -157,8 +160,8 @@ html body .yac-academy-shell .yac-subject-plan { border: 0; border-radius: 16px;
   /* Bottom tab bar */
   html body .yac-academy-shell .yac-workspace-nav {
     position: fixed; z-index: 60;
-    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
-    flex-direction: row; gap: 2px; flex: none; order: 0;
+    left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+    flex-direction: row; flex-wrap: nowrap; gap: 2px; flex: none; order: 0;
     padding: 6px; border: 0; border-radius: 22px;
     background: rgb(255 255 255 / 0.94);
     -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
@@ -167,9 +170,9 @@ html body .yac-academy-shell .yac-subject-plan { border: 0; border-radius: 16px;
   }
   html body .yac-academy-shell .yac-workspace-nav::-webkit-scrollbar { display: none; }
   html body .yac-academy-shell .yac-workspace-nav a {
-    flex: 1 0 64px; flex-direction: column; justify-content: center; gap: 4px;
-    min-height: 56px; padding: 4px 6px; border-radius: 16px;
-    font-size: .6875rem; font-weight: 600; text-align: center; white-space: nowrap;
+    flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 4px;
+    min-height: 56px; padding: 4px 2px; border-radius: 16px;
+    font-size: .65rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; text-align: center; white-space: normal; hyphens: auto; overflow-wrap: break-word;
   }
   html body .yac-academy-shell .yac-workspace-nav a::before { width: 22px; height: 22px; }
   html body .yac-academy-shell .yac-workspace-nav a[aria-current="page"] { color: var(--color-deep); background: #e3f6ec; }
@@ -201,4 +204,66 @@ html body .yac-academy-shell .yac-subject-plan { border: 0; border-radius: 16px;
 @media (prefers-reduced-motion: reduce) {
   html body .yac-academy-shell .yac-course-card { transition: none; }
   html body .yac-academy-shell .yac-course-card:hover { transform: none; }
+}
+
+/* ---------- Calendar toolbar and other plain controls ----------
+   The plugin outputs these as bare links and a bare form. Any group made only
+   of links becomes a segmented pill control; the date form sits on one line. */
+html body .yac-academy-shell .yac-workspace-content :is(div, nav, p, ul):has(> a + a):not(:has(> :not(a))):not(.yac-filters):not(.yac-cta-actions):not(.yac-access-tags):not(.yac-course-grid) {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px;
+  margin: 0 12px 0 0; padding: 4px; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 2px rgb(15 29 36 / 0.04);
+}
+html body .yac-academy-shell .yac-workspace-content :is(div, nav, p, ul):has(> a + a):not(:has(> :not(a))):not(.yac-filters):not(.yac-cta-actions):not(.yac-access-tags):not(.yac-course-grid) > a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; margin: 0;
+  border-radius: 999px; font-size: .875rem; font-weight: 500; text-decoration: none;
+  color: var(--color-ink-soft); background: none; transition: background-color .2s ease, color .2s ease;
+}
+html body .yac-academy-shell .yac-workspace-content :is(div, nav, p, ul):has(> a + a):not(:has(> :not(a))):not(.yac-filters):not(.yac-cta-actions):not(.yac-access-tags):not(.yac-course-grid) > a:hover { color: var(--color-deep); background: var(--color-canvas-soft); }
+html body .yac-academy-shell .yac-workspace-content :is(div, nav, p, ul):has(> a + a):not(:has(> :not(a))) > a:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], .is-active, .active, .current, .is-current, .selected) { color: #fff; background: var(--color-deep); }
+
+/* Section heading such as the date range */
+html body .yac-academy-shell .yac-workspace-content > h2 { margin-top: 24px; font-size: clamp(1.25rem, 1rem + .8vw, 1.625rem); color: var(--color-deep); }
+
+/* "Go to date": label, date field and button on one line */
+html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  width: fit-content; max-width: 100%; padding: 8px 8px 8px 18px; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 2px rgb(15 29 36 / 0.04);
+}
+html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) label { margin: 0; font-size: .875rem; font-weight: 600; color: var(--color-ink); }
+html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) :is(p, div):not(:has(input, button)) { margin: 0; }
+html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) :is(p, div) { display: contents; }
+html body .yac-academy-shell .yac-workspace-content form input[type="date"] {
+  width: auto; min-width: 170px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px;
+  font: 500 .9375rem var(--font-sans); color: var(--color-ink); background: var(--color-canvas-soft); box-shadow: none;
+}
+html body .yac-academy-shell .yac-workspace-content form input[type="date"]:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--color-deep); background: #fff; }
+html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) :is(button, input[type="submit"], a) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; margin: 0;
+  border: 0; border-radius: 999px; font: 500 .9375rem var(--font-sans); text-decoration: none;
+  color: #fff; background: var(--color-deep); cursor: pointer;
+}
+html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) :is(button, input[type="submit"], a):hover { background: var(--color-brand-700); }
+
+/* Empty states */
+html body .yac-academy-shell .yac-workspace-content > p:only-of-type,
+html body .yac-academy-shell .yac-workspace-content > p:has(+ .yac-calendar-grid) {
+  display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 16px;
+  font-size: .9375rem; color: var(--color-ink-soft); background: #fff;
+}
+html body .yac-academy-shell .yac-workspace-content > p:has(+ .yac-calendar-grid)::before {
+  content: ""; flex: none; width: 18px; height: 18px; background: var(--color-brand-500);
+  -webkit-mask: var(--yac-i-cal) center / contain no-repeat; mask: var(--yac-i-cal) center / contain no-repeat;
+}
+html body .yac-academy-shell .yac-calendar-day h4 { font-weight: 600; }
+
+@media (max-width: 1023px) {
+  html body .yac-academy-shell .yac-workspace-content :is(div, nav, p, ul):has(> a + a):not(:has(> :not(a))):not(.yac-filters):not(.yac-cta-actions):not(.yac-access-tags):not(.yac-course-grid) { margin: 0 0 8px; }
+  html body .yac-academy-shell .yac-workspace-content form:has(input[type="date"]) { width: 100%; border-radius: 20px; }
+  html body .yac-academy-shell .yac-workspace-content form input[type="date"] { flex: 1 1 140px; min-width: 0; }
+  /* A week with nothing on: keep the days visible as a compact strip instead of hiding them all. */
+  html body .yac-academy-shell .yac-calendar-grid:not(:has(.yac-calendar-event)) { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  html body .yac-academy-shell .yac-calendar-grid:not(:has(.yac-calendar-event)) .yac-calendar-day { display: grid; grid-template-columns: 1fr; place-items: center; min-height: 56px; padding: 6px 2px; }
+  html body .yac-academy-shell .yac-calendar-grid:not(:has(.yac-calendar-event)) .yac-calendar-day h4 { width: auto; height: auto; font-family: var(--font-sans); font-size: .75rem; font-weight: 600; text-align: center; color: var(--color-ink-soft); background: none; }
 }

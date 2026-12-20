@@ -158,7 +158,8 @@ body > .site-header {
 .site-header .yea-language-switcher a:is(:hover, :focus-visible) { background: var(--color-brand-50); color: var(--color-brand-800); }
 .site-header .yea-language-switcher a[aria-current] { color: var(--color-brand-800); font-weight: 600; background: none; }
 .site-header .yea-language-switcher a[aria-current]::after { content: " ✓"; }
-.site-header .yea-language-switcher a[href*="db-ip"] { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); border-radius: 0; font-size: .6875rem; color: var(--color-muted); }
+/* The DB-IP attribution is shown in the footer instead (inc/footer-credit, functions.php). */
+.site-header .yea-language-switcher a[href*="db-ip"] { display: none; }
 
 /* Legacy core Navigation block fallback (no primary menu assigned) */
 .site-header .wp-block-navigation { font-size: .875rem; font-weight: 550; }

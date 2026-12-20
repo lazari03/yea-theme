@@ -2,51 +2,78 @@
    Look: a deep teal field opens the page behind the header, the lead photo overlaps its
    lower edge, and everything below sits on white without boxes. */
 
-/* Hero */
+/* Hero: a deep teal panel running up behind the header. Copy and key figures on the
+   left, the lead photo filling the right column. */
 .hero { position: relative; padding: 0 clamp(8px, 1.4vw, 20px); margin-top: calc(-1 * (var(--header-h) + 18px)); }
 .hero-grid.wp-block-columns {
-  --hero-img-h: clamp(240px, 40vw, 600px);
-  position: relative; isolation: isolate;
-  display: flex; flex-direction: column; align-items: center; gap: 0;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: stretch; gap: clamp(32px, 4vw, 72px);
   width: min(1480px, 100%); margin: 0 auto;
-  padding: calc(var(--header-h) + clamp(56px, 8vw, 120px)) 0 0;
-  text-align: center;
-}
-/* The teal field stops halfway down the photo so the image overlaps its edge. */
-.hero-grid.wp-block-columns::before {
-  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0;
-  bottom: calc(var(--hero-img-h) * .5);
+  min-height: min(calc(100svh - 24px), 880px);
+  padding: calc(var(--header-h) + clamp(40px, 5vw, 72px)) clamp(20px, 4vw, 64px) clamp(20px, 4vw, 64px);
   border-radius: clamp(20px, 2.4vw, 36px);
   background: var(--color-deep);
+  color: #fff;
+  text-align: left;
 }
-.hero-copy-column, .hero-content { display: contents; }
-.hero-grid > .wp-block-column { margin: 0; min-width: 0; flex: 0 0 auto !important; }
-.hero-content > * { margin: 0 !important; padding-inline: var(--gutter); align-self: center; text-align: center; }
-.hero-content > .eyebrow { order: 1; margin-bottom: 20px !important; color: var(--color-mint); font-size: .9375rem; }
+.hero-grid > .wp-block-column { margin: 0; min-width: 0; flex-basis: auto !important; }
+.hero-copy-column { display: flex; flex-direction: column; justify-content: center; padding-block: clamp(8px, 2vw, 32px); }
+.hero-content > * { margin: 0 !important; }
+.hero-content > .eyebrow {
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 24px !important;
+  color: var(--color-mint); font-size: .9375rem; font-weight: 500;
+}
+.hero-content > .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; opacity: .7; }
 .hero-content h1, .hero-content h1.has-text-color {
-  order: 2;
-  font-size: clamp(2.75rem, 1.1rem + 5.4vw, 6.25rem);
-  line-height: .98;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   font-weight: 700;
   color: #fff !important;
 }
-.hero-content > p:not(.eyebrow) { order: 3; margin-top: 24px !important; max-width: 48ch; font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.55; color: rgb(255 255 255 / 0.78); }
-.hero-content > .hero-actions { order: 4; margin-top: 32px !important; justify-content: center; }
-.hero-content > .mini-proof { display: none; } /* the same figures lead the next section */
+.hero-content > p:not(.eyebrow) { margin-top: 24px !important; max-width: 46ch; font-size: clamp(1.0625rem, 1rem + .25vw, 1.1875rem); line-height: 1.6; color: rgb(255 255 255 / 0.75); }
+.hero-content > .hero-actions { margin-top: 32px !important; }
 
-.hero-visual-column { order: 5; align-self: stretch; width: 100%; padding: clamp(40px, 5vw, 72px) clamp(16px, 4vw, 64px) 0; }
-.hero-visual { position: relative; margin: 0; }
+.mini-proof {
+  display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 0;
+  width: auto; max-width: 100%; margin-top: clamp(40px, 5vw, 64px) !important; padding: 28px 0 0;
+  border: 0; border-top: 1px solid rgb(255 255 255 / 0.14); border-radius: 0;
+  background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.mini-proof > .wp-block-group { margin: 0; padding: 0 clamp(16px, 2.4vw, 36px) 0 0; border: 0; }
+.mini-proof > .wp-block-group + .wp-block-group { padding-left: clamp(16px, 2.4vw, 36px); border-left: 1px solid rgb(255 255 255 / 0.14); }
+.mini-proof p { margin: 0; font-size: .875rem; line-height: 1.4; color: rgb(255 255 255 / 0.65); }
+.mini-proof strong { display: block; margin-bottom: 6px; font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: #fff; }
+
+.hero-visual-column { position: relative; min-height: 0; }
+.hero-visual { position: absolute; inset: 0; margin: 0; }
 .hero-visual > * { margin: 0 !important; }
-.hero-visual .hero-card-lg { position: relative; width: 100%; height: var(--hero-img-h); overflow: hidden; border-radius: clamp(16px, 2vw, 28px); background: var(--color-brand-800); }
-.hero-visual .hero-card-lg img { width: 100% !important; height: 100% !important; object-fit: cover; object-position: 50% 45%; }
-.hero-visual .hero-card-sm, .hero-badge, .floating-chip { display: none !important; }
+.hero-visual .hero-card-lg { position: absolute; inset: 0; overflow: hidden; border-radius: clamp(16px, 1.8vw, 24px); background: var(--color-brand-800); }
+.hero-visual .hero-card-lg img { width: 100% !important; height: 100% !important; object-fit: cover; object-position: 50% 78%; }
+@media (min-width: 961px) { .hero-visual .hero-card-lg img { transform: scale(1.32); transform-origin: 58% 96%; } }
+.hero-visual .hero-card-sm, .hero-badge { display: none !important; }
+.floating-chip {
+  position: absolute; z-index: 2; left: 16px; bottom: 16px; margin: 0 !important;
+  padding: 10px 16px; border-radius: 999px; background: rgb(255 255 255 / 0.92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.floating-chip p { margin: 0; font-size: .8125rem; font-weight: 500; color: var(--color-deep); }
+.floating-chip p::before { content: none; }
 
+@media (max-width: 960px) {
+  .hero-grid.wp-block-columns { grid-template-columns: 1fr; min-height: 0; }
+  .hero-visual-column { aspect-ratio: 16 / 10; }
+}
 @media (max-width: 600px) {
-  .hero-grid.wp-block-columns { --hero-img-h: 280px; }
-  .hero .wp-block-buttons { flex-direction: column; align-items: stretch; width: 100%; }
-  .hero-visual-column { padding-inline: 12px; }
-  .hero-visual .hero-card-lg img { object-position: 40% 60%; }
+  .hero-grid.wp-block-columns { padding-inline: 18px; padding-bottom: 18px; gap: 32px; }
+  .hero .wp-block-buttons { flex-direction: column; align-items: stretch; }
+  .mini-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mini-proof > .wp-block-group { padding-right: 10px; }
+  .mini-proof > .wp-block-group + .wp-block-group { padding-left: 10px; }
+  .mini-proof strong { font-size: 1.375rem; }
+  .mini-proof p { font-size: .75rem; }
+  .hero-visual-column { aspect-ratio: 4 / 3; }
+  .floating-chip { left: 10px; bottom: 10px; }
 }
 
 /* Impact stats: large numbers, no boxes */

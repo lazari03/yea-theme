@@ -11,11 +11,13 @@
   .hero-content h1,
   .hero-content > p:not(.eyebrow),
   .hero-content > .hero-actions,
+  .hero-content > .mini-proof,
   .editorial-header > *,
   .title-hero .container > *,
   .directory-header > * { animation: yea-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
   .hero-content h1, .editorial-header > :nth-child(2), .title-hero .container > :nth-child(2), .directory-header > :nth-child(2) { animation-delay: .08s; }
   .hero-content > p:not(.eyebrow), .editorial-header > :nth-child(3), .title-hero .container > :nth-child(3), .directory-header > :nth-child(3) { animation-delay: .16s; }
   .hero-content > .hero-actions, .editorial-header > :nth-child(4) { animation-delay: .24s; }
+  .hero-content > .mini-proof { animation-delay: .32s; }
   .hero-visual .hero-card-lg img, .editorial-page--post .editorial-feature img { animation: yea-unveil 1.4s cubic-bezier(.2, .7, .2, 1) .2s both; }
 }

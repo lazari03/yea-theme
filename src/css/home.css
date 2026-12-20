@@ -45,35 +45,46 @@
 .mini-proof p { margin: 0; font-size: .875rem; line-height: 1.4; color: rgb(255 255 255 / 0.65); }
 .mini-proof strong { display: block; margin-bottom: 6px; font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: #fff; }
 
-.hero-visual-column { position: relative; min-height: 0; }
+/* The photo bleeds to the panel's right edge and dissolves into the teal on its left. */
+.hero-copy-column { position: relative; z-index: 1; }
+.hero-visual-column { position: absolute !important; top: 0; right: 0; bottom: 0; width: 60%; z-index: 0; }
 .hero-visual { position: absolute; inset: 0; margin: 0; }
 .hero-visual > * { margin: 0 !important; }
-.hero-visual .hero-card-lg { position: absolute; inset: 0; overflow: hidden; border-radius: clamp(16px, 1.8vw, 24px); background: var(--color-brand-800); }
-.hero-visual .hero-card-lg img { width: 100% !important; height: 100% !important; object-fit: cover; object-position: 50% 78%; }
-@media (min-width: 961px) { .hero-visual .hero-card-lg img { transform: scale(1.32); transform-origin: 58% 96%; } }
+.hero-visual .hero-card-lg { position: absolute; inset: 0; overflow: hidden; border-radius: 0; background: none; }
+.hero-visual .hero-card-lg img {
+  width: 100% !important; height: 100% !important; object-fit: cover; object-position: 60% 80%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / .35) 22%, #000 55%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / .35) 22%, #000 55%);
+}
+.hero-visual .hero-card-lg::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, rgb(18 58 67 / .55) 0%, rgb(18 58 67 / 0) 35%), linear-gradient(180deg, rgb(18 58 67 / .45) 0%, rgb(18 58 67 / 0) 30%);
+}
 .hero-visual .hero-card-sm, .hero-badge { display: none !important; }
 .floating-chip {
-  position: absolute; z-index: 2; left: 16px; bottom: 16px; margin: 0 !important;
-  padding: 10px 16px; border-radius: 999px; background: rgb(255 255 255 / 0.92);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  position: absolute; z-index: 2; right: clamp(20px, 4vw, 64px); bottom: clamp(20px, 4vw, 64px); margin: 0 !important;
+  padding: 10px 16px; border-radius: 999px; background: rgb(255 255 255 / 0.14);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
-.floating-chip p { margin: 0; font-size: .8125rem; font-weight: 500; color: var(--color-deep); }
+.floating-chip p { margin: 0; font-size: .8125rem; font-weight: 500; color: #fff; }
 .floating-chip p::before { content: none; }
 
 @media (max-width: 960px) {
-  .hero-grid.wp-block-columns { grid-template-columns: 1fr; min-height: 0; }
-  .hero-visual-column { aspect-ratio: 16 / 10; }
+  .hero-grid.wp-block-columns { grid-template-columns: 1fr; min-height: 0; padding-bottom: 0; gap: 0; }
+  .hero-visual-column { position: relative !important; width: auto; margin: 8px calc(-1 * clamp(20px, 4vw, 64px)) 0 !important; aspect-ratio: 16 / 10; }
+  .hero-visual .hero-card-lg img { -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / .4) 25%, #000 60%); mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / .4) 25%, #000 60%); }
 }
 @media (max-width: 600px) {
-  .hero-grid.wp-block-columns { padding-inline: 18px; padding-bottom: 18px; gap: 32px; }
+  .hero-grid.wp-block-columns { padding-inline: 18px; }
+  .hero-visual-column { margin-inline: -18px !important; }
   .hero .wp-block-buttons { flex-direction: column; align-items: stretch; }
   .mini-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mini-proof > .wp-block-group { padding-right: 10px; }
   .mini-proof > .wp-block-group + .wp-block-group { padding-left: 10px; }
   .mini-proof strong { font-size: 1.375rem; }
   .mini-proof p { font-size: .75rem; }
-  .hero-visual-column { aspect-ratio: 4 / 3; }
-  .floating-chip { left: 10px; bottom: 10px; }
+  .hero-visual-column { aspect-ratio: 1 / 1; }
+  .floating-chip { right: 14px; bottom: 14px; }
 }
 
 /* Impact stats: large numbers, no boxes */

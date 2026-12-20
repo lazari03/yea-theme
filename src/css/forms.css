@@ -59,7 +59,7 @@ label { font-size: .875rem; font-weight: 550; color: var(--color-ink); }
 .wpforms-container.wpforms-container-full .wpforms-field-row::before, .wpforms-container.wpforms-container-full .wpforms-field-row::after { display: none !important; }
 .wpforms-container.wpforms-container-full .wpforms-field-row > .wpforms-field-row-block { float: none !important; flex: 1 1 0; min-width: 0; width: auto !important; padding: 0 !important; margin: 0 !important; }
 .wpforms-container.wpforms-container-full .wpforms-field :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=file]), select, textarea) { width: 100% !important; max-width: none !important; height: auto; }
-.wpforms-container.wpforms-container-full button.wpforms-submit { min-height: 42px; padding: 0 20px; border: 0; border-radius: 999px; font-weight: 600; color: #fff; background: linear-gradient(180deg, var(--color-brand-500), var(--color-brand-700)); }
+.wpforms-container.wpforms-container-full button.wpforms-submit { min-height: 42px; padding: 0 20px; border: 0; border-radius: 10px; font-weight: 500; color: #fff; background: var(--color-ink); }
 @media (max-width: 480px) { .wpforms-container.wpforms-container-full .wpforms-field-row > .wpforms-field-row-block { flex-basis: 100%; } }
 
 /* Contact page patterns */

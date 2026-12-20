@@ -79,7 +79,7 @@ body > .site-header {
 .yea-sector-top.has-sectors .yea-sector-mainlink { padding-right: 2px; }
 .yea-sector-mainlink:hover { color: var(--color-ink); }
 .yea-sector-mainlink[aria-current="page"] { color: var(--color-brand-800); }
-.yea-sector-top:not(.has-sectors) .yea-sector-mainlink[aria-current="page"]:not(.yea-academy-cta) { background: rgb(255 255 255 / 0.75); box-shadow: inset 0 0 0 1px rgb(53 140 157 / 0.18); }
+.yea-sector-top:not(.has-sectors) .yea-sector-mainlink[aria-current="page"]:not(.yea-academy-cta) { background: rgb(15 29 36 / 0.05); box-shadow: none; }
 
 .yea-sector-toggle { width: 28px; height: 34px; display: grid; place-items: center; border-radius: 999px; color: var(--color-muted); }
 .yea-sector-toggle span { width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s ease; }
@@ -92,11 +92,12 @@ body > .site-header {
   margin-left: 6px;
   padding: 0 16px;
   color: #fff;
-  font-weight: 600;
-  background: linear-gradient(180deg, var(--color-brand-500), var(--color-brand-700));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(15 40 50 / 0.12), 0 6px 16px -6px rgb(37 109 122 / 0.6);
+  font-weight: 500;
+  border-radius: 10px;
+  background: var(--color-ink);
+  box-shadow: none;
 }
-.yea-sector-nav .yea-academy-cta:hover { color: #fff; filter: brightness(1.06); }
+.yea-sector-nav .yea-academy-cta:hover { color: #fff; background: var(--color-ink-soft); }
 .yea-sector-top:has(.yea-academy-cta) .yea-sector-topline:hover { background: none; }
 
 /* Mega panel */
@@ -119,7 +120,7 @@ body > .site-header {
 .yea-sector-panel-inner { padding: 18px; }
 .yea-sector-eyebrow { padding: 0 6px 12px; font-size: .75rem; font-weight: 600; color: var(--color-muted); letter-spacing: .02em; }
 .yea-sector-nav .yea-sector-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.yea-sector-column { padding: 14px 16px; border-radius: var(--radius-md); background: rgb(255 255 255 / 0.55); box-shadow: inset 0 0 0 1px rgb(15 40 50 / 0.05); min-width: 0; }
+.yea-sector-column { padding: 14px 16px; border-radius: var(--radius-md); background: transparent; box-shadow: none; min-width: 0; }
 .yea-sector-heading { display: inline-block; font-size: .9375rem; font-weight: 650; color: var(--color-ink); letter-spacing: -0.01em; }
 .yea-sector-heading:hover { color: var(--color-brand-700); }
 .yea-sector-description { margin: 2px 0 8px; font-size: .78rem; line-height: 1.45; color: var(--color-muted); }

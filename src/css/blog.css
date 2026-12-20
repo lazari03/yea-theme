@@ -21,7 +21,6 @@
 .post-card-image, .post-card .wp-block-post-featured-image { margin: 6px 6px 0 !important; aspect-ratio: 16 / 10; overflow: hidden; border-radius: calc(var(--radius-xl) - 6px); background: var(--color-brand-100); }
 .post-card-image a { display: block; height: 100%; }
 .post-card-image img, .post-card .wp-block-post-featured-image img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0; transition: transform .4s ease; }
-.post-card:hover .post-card-image img { transform: scale(1.03); }
 .post-card-content { display: flex; flex-direction: column; flex: 1; gap: 8px; margin: 0; padding: 14px 16px 16px; }
 .post-card-content > * { margin: 0 !important; }
 .post-card .wp-block-post-title { font-size: 1rem; line-height: 1.35; font-weight: 650; letter-spacing: -0.012em; }
@@ -48,7 +47,7 @@
   background: rgb(255 255 255 / 0.6); box-shadow: var(--glass-highlight), inset 0 0 0 1px var(--line);
 }
 .wp-block-query-pagination .page-numbers:hover, .wp-block-query-pagination-next:hover, .wp-block-query-pagination-previous:hover { color: var(--color-brand-800); background: #fff; }
-.wp-block-query-pagination .page-numbers.current, .nav-links .page-numbers.current { color: #fff; background: linear-gradient(180deg, var(--color-brand-500), var(--color-brand-700)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); }
+.wp-block-query-pagination .page-numbers.current, .nav-links .page-numbers.current { color: #fff; background: var(--color-ink); box-shadow: none; }
 .wp-block-query-pagination .page-numbers.dots { background: none; box-shadow: none; }
 
 /* Search */
@@ -86,9 +85,8 @@
 .error-404-panel > * { margin-block: 0; }
 .error-404-panel > * + * { margin-top: 14px; }
 .error-404-code {
-  font-size: clamp(3.5rem, 2rem + 8vw, 6.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.06em;
-  background: linear-gradient(135deg, var(--color-brand-800), var(--color-brand-400));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  font-size: clamp(3.5rem, 2rem + 8vw, 6.5rem); font-weight: 600; line-height: 1; letter-spacing: -0.05em;
+  color: var(--color-ink);
 }
 .error-404-panel h1 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
 .error-404-panel p { color: var(--color-muted); }

@@ -160,9 +160,9 @@
     "elements": {
       "heading": {
         "typography": {
-          "fontWeight": "700",
+          "fontWeight": "600",
           "lineHeight": "1.15",
-          "letterSpacing": "-0.022em",
+          "letterSpacing": "-0.025em",
           "fontFamily": "var:preset|font-family|inter"
         }
       },
@@ -176,10 +176,10 @@
       },
       "button": {
         "border": {
-          "radius": "999px"
+          "radius": "10px"
         },
         "color": {
-          "background": "var:preset|color|primary-dark",
+          "background": "var:preset|color|ink",
           "text": "var:preset|color|card"
         },
         "spacing": {
@@ -191,7 +191,7 @@
           }
         },
         "typography": {
-          "fontWeight": "600",
+          "fontWeight": "500",
           "fontSize": "0.875rem"
         }
       }

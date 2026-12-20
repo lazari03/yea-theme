@@ -23,7 +23,7 @@
   background: rgb(255 255 255 / 0.65); box-shadow: inset 0 0 0 1px var(--line);
 }
 .directory-filters button:hover { color: var(--color-brand-800); background: #fff; }
-.directory-filters button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, var(--color-brand-500), var(--color-brand-700)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); }
+.directory-filters button[aria-pressed="true"] { color: #fff; background: var(--color-ink); box-shadow: none; }
 .directory-count { min-height: 1.5em; margin: 0 0 10px; font-size: .8125rem; color: var(--color-muted); }
 
 .project-directory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }

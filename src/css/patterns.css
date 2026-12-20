@@ -41,7 +41,7 @@
 
 /* Testimonials */
 .testimonial-card-premium .wp-block-quote { margin: 0; padding: 0; background: none; box-shadow: none; color: #fff; font-size: 1rem; }
-.testimonial-card-premium .yea-component-kicker { color: #fff; background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
+.testimonial-card-premium .yea-component-kicker { color: rgb(255 255 255 / 0.75); background: none; box-shadow: none; }
 .testimonial-meta { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .testimonial-meta figure { margin: 0 !important; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
 .testimonial-meta img { width: 100% !important; height: 100% !important; object-fit: cover; }
@@ -49,8 +49,8 @@
 .testimonial-role { margin: 0; font-size: .75rem; color: rgb(255 255 255 / 0.75); }
 
 .cta-badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.cta-banner-premium .yea-component-kicker { color: #fff; background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
-.cta-banner-premium .yea-component-kicker::before { background: #fff; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.2); }
+.cta-banner-premium .yea-component-kicker { color: rgb(255 255 255 / 0.75); background: none; box-shadow: none; }
+.cta-banner-premium .yea-component-kicker::before { content: none; }
 .page-starter-columns { align-items: center; }
 .page-starter-columns img { border-radius: var(--radius-xl); }
 

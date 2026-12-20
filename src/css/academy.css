@@ -5,7 +5,7 @@
 .yea-academy-portal { margin-block: 8px 24px; }
 .yea-academy-entry { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 8px; padding: 8px; border-radius: var(--radius-xl); background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-glass-lg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
 .yea-academy-intro, .yea-academy-access { padding: clamp(20px, 3.5vw, 36px); border-radius: calc(var(--radius-xl) - 8px); }
-.yea-academy-intro { background: linear-gradient(145deg, rgb(53 140 157 / 0.12), rgb(255 255 255 / 0.4)); }
+.yea-academy-intro { background: var(--color-brand-50); }
 .yea-academy-access { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; background: rgb(255 255 255 / 0.75); }
 .yea-academy-portal h2, .yea-academy-programme-cta h2 { margin: 0 0 8px; font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem); color: var(--color-ink); }
 .yea-academy-access h3, .yea-academy-access p { margin: 0; }
@@ -21,9 +21,9 @@
 .yea-academy-notice, .yea-academy-programme-cta, body .yac-programme-cta {
   margin-block: 24px; padding: 18px 20px;
   border-radius: var(--radius-xl);
-  background: linear-gradient(145deg, rgb(53 140 157 / 0.12), rgb(255 255 255 / 0.55));
+  background: var(--color-brand-50);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight), 0 0 0 1px rgb(53 140 157 / 0.14), var(--shadow-glass);
+  box-shadow: inset 0 0 0 1px rgb(53 140 157 / 0.14);
 }
 .yea-academy-programme-cta p, .yea-academy-notice p { margin: 0; font-size: .875rem; color: var(--color-ink-soft); }
 .yea-academy-programme-cta img { border-radius: var(--radius-md); margin-bottom: 10px; }
@@ -41,7 +41,7 @@ body.yac-academy-page .editorial-content > p:first-child, body.page-id-4639 .edi
 /* yea-academy plugin surfaces */
 body .yac-portal { box-sizing: border-box; width: 100%; max-width: none !important; margin: 0 0 24px !important; padding: 0; min-width: 0; text-align: left; color: var(--color-ink); }
 body .yac-portal *, body .yac-portal *::before, body .yac-portal *::after { box-sizing: border-box; }
-body .yac-portal h1, body .yac-portal h2, body .yac-programme-cta h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; color: var(--color-ink); overflow-wrap: anywhere; }
+body .yac-portal h1, body .yac-portal h2, body .yac-programme-cta h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; color: var(--color-ink); overflow-wrap: anywhere; }
 body .yac-portal h1 { font-size: clamp(1.875rem, 1.3rem + 2.2vw, 2.75rem); margin: 0 0 10px; }
 body .yac-portal h2 { font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem); margin: 6px 0 10px; }
 body .yac-portal p, body .yac-programme-cta p { font-size: .875rem; line-height: 1.6; }
@@ -49,24 +49,21 @@ body .yac-portal .yac-kicker { display: inline-block; font-size: .75rem; font-we
 
 body .yac-portal .yac-auth-layout {
   max-width: 980px; margin: 0 auto; gap: 8px; padding: 8px;
-  border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-glass-lg);
-  -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+  border: 0; border-radius: var(--radius-xl);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
 }
 body .yac-portal .yac-auth-story, body .yac-portal .yac-auth-box { border-radius: calc(var(--radius-xl) - 8px); padding: clamp(20px, 3.5vw, 36px); }
 body .yac-portal .yac-auth-story {
   color: #fff;
-  background:
-    radial-gradient(120% 120% at 100% 0%, rgb(126 197 211 / 0.4), transparent 55%),
-    linear-gradient(150deg, var(--color-brand-700), var(--color-brand-950));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  background: var(--color-ink);
+  box-shadow: none;
 }
 body .yac-portal .yac-auth-story h1 { color: #fff; }
 body .yac-portal .yac-auth-story p { color: rgb(255 255 255 / 0.82); }
-body .yac-portal .yac-auth-story a { display: inline-flex; gap: 6px; margin-top: 8px; padding: 8px 14px; border-radius: 999px; font-size: .8125rem; font-weight: 600; color: #fff; background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); }
-body .yac-portal .yac-auth-story a:hover { background: rgb(255 255 255 / 0.22); }
-body .yac-portal .yac-auth-box { background: rgb(255 255 255 / 0.78); }
+body .yac-portal .yac-auth-story a { display: inline-flex; gap: 6px; margin-top: 8px; padding: 8px 14px; border-radius: 10px; font-size: .8125rem; font-weight: 500; color: #fff; background: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
+body .yac-portal .yac-auth-story a:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+body .yac-portal .yac-auth-box { background: #fff; box-shadow: none; }
 body .yac-portal .yac-auth-form { gap: 6px; }
 body .yac-portal .yac-auth-form label { margin-top: 8px; font-size: .8125rem; font-weight: 600; }
 body .yac-portal .yac-auth-form input:not([type=checkbox]):not([type=hidden]) { height: 44px; border: 0; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px rgb(15 40 50 / 0.12); background: rgb(255 255 255 / 0.9); }
@@ -92,7 +89,7 @@ body .yac-portal .yac-detail-text { padding: 20px 0; max-width: 72ch; line-heigh
 
 body .yac-portal .yac-filters { gap: 6px; margin-block: 0 16px; }
 body .yac-portal .yac-filters :is(button, a) { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; font-size: .8125rem; font-weight: 550; color: var(--color-ink-soft); background: rgb(255 255 255 / 0.65); box-shadow: inset 0 0 0 1px var(--line); }
-body .yac-portal .yac-filters :is(button, a):is([aria-pressed="true"], [aria-current], .is-active) { color: #fff; background: linear-gradient(180deg, var(--color-brand-500), var(--color-brand-700)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); }
+body .yac-portal .yac-filters :is(button, a):is([aria-pressed="true"], [aria-current], .is-active) { color: #fff; background: var(--color-ink); box-shadow: none; }
 
 body .yac-portal .yac-course-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
 body .yac-portal .yac-card {
@@ -123,3 +120,23 @@ body .yac-workspace-header { border-radius: var(--radius-xl); background: var(--
   body .yac-portal .yac-detail-hero { grid-template-columns: minmax(0, 1fr); }
   body .yac-portal .yac-cta-actions { flex-wrap: wrap; }
 }
+
+/* Academy plugin "glass" skin: flatten to the theme's quiet surfaces.
+   `html body` outranks the plugin's own `body .yac-portal.yac-academy-shell` rules. */
+html body .yac-portal.yac-academy-shell {
+  --yac-glass-line: var(--line);
+  --yac-glass-shadow: 0 0 #0000;
+  --yac-glass: #fff;
+  --yac-deep-teal: var(--color-ink);
+  --yac-on-glass: var(--color-ink);
+}
+html body .yac-academy-shell :is(.yac-course-card, .yac-auth-layout, .yac-detail-hero, .yac-workspace-content > .yac-card, .yac-catalogue-intro) { border-radius: var(--radius-xl); box-shadow: none; }
+html body .yac-academy-shell .yac-catalogue-intro { background: #fff; }
+html body .yac-academy-shell .yac-auth-story { background: var(--color-ink); }
+html body .yac-academy-shell .yac-auth-box { background: #fff; }
+html body .yac-academy-shell .yac-button { border-radius: 10px; }
+html body .yac-academy-shell .yac-workspace-title { font-weight: 600; letter-spacing: -0.03em; }
+html body .yac-academy-shell .yac-workspace-nav a, html body .yac-academy-shell .yac-workspace-logout { border-radius: 10px; font-weight: 500; }
+html body .yac-academy-shell .yac-workspace-nav a[aria-current="page"] { box-shadow: none; }
+html body .yac-academy-shell .yac-course-art, html body .yac-academy-shell .yac-course-card:nth-child(3n + 2) .yac-course-art { background: var(--color-brand-50); }
+html body.yac-academy-page .editorial-page:has(.yac-academy-shell) { background: none; }

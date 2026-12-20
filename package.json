@@ -5,7 +5,7 @@
   "scripts": {
     "build:css": "tailwindcss -i src/css/app.css -o assets/css/app.css --minify",
     "watch:css": "tailwindcss -i src/css/app.css -o assets/css/app.css --watch",
-    "test": "node --check bundled-plugins/yea-i18n/admin.js && node --check bundled-plugins/yea-i18n/client.js && node --check js/project-directory.js && node --check js/editorial.js && node --check js/theme.js && node --check js/award-portal.js && node --test tests/*.test.cjs",
+    "test": "node --check bundled-plugins/yea-i18n/admin.js && node --check bundled-plugins/yea-i18n/client.js && node --check js/project-directory.js && node --check js/editorial.js && node --check js/theme.js && node --check js/academy-catalogue.js && node --check js/award-portal.js && node --test tests/*.test.cjs",
     "test:browser": "node tests/browser-smoke.cjs"
   },
   "devDependencies": {

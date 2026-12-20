@@ -6,6 +6,7 @@
  *
  * GET yea/v1/academy-source            -> file list (path, size, sha1)
  * GET yea/v1/academy-source?path=x&offset=0 -> base64 chunk of one file
+ * Add &token=... to use a short-lived admin-issued token instead of a login.
  *
  * @package YEA_Theme
  */
@@ -22,10 +23,9 @@ add_action(
 			'/academy-source',
 			array(
 				'methods'             => 'GET',
-				'permission_callback' => static function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => 'yea_academy_source_export_allowed',
 				'args'                => array(
+					'token'  => array( 'type' => 'string', 'default' => '' ),
 					'path'   => array( 'type' => 'string', 'default' => '' ),
 					'offset' => array( 'type' => 'integer', 'default' => 0, 'minimum' => 0 ),
 				),
@@ -34,6 +34,41 @@ add_action(
 		);
 	}
 );
+
+/**
+ * Administrators, or a one-off token that an administrator stored in their own
+ * user meta (yea_source_export_token, at least 32 chars) with an expiry unix
+ * time in yea_source_export_expires (at most 2 hours ahead). Lets the files be
+ * downloaded straight into Git without passing through a chat tool.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return bool
+ */
+function yea_academy_source_export_allowed( $request ) {
+	if ( current_user_can( 'manage_options' ) ) {
+		return true;
+	}
+	$token = (string) $request['token'];
+	if ( strlen( $token ) < 32 ) {
+		return false;
+	}
+	$admins = get_users(
+		array(
+			'role'     => 'administrator',
+			'meta_key' => 'yea_source_export_token', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'fields'   => 'ID',
+		)
+	);
+	foreach ( $admins as $admin_id ) {
+		$stored  = (string) get_user_meta( (int) $admin_id, 'yea_source_export_token', true );
+		$expires = (int) get_user_meta( (int) $admin_id, 'yea_source_export_expires', true );
+		$now     = time();
+		if ( strlen( $stored ) >= 32 && $expires > $now && $expires <= $now + 2 * HOUR_IN_SECONDS && hash_equals( $stored, $token ) ) {
+			return true;
+		}
+	}
+	return false;
+}
 
 /**
  * Lists or reads files of the yea-academy plugin.

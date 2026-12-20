@@ -203,3 +203,60 @@ html body .yac-who label:has(input:checked) { background: #e3f6ec; box-shadow: i
 html body .editorial-content:has(> .yac-programme-cta) { max-width: 760px; margin-inline: auto; font-size: 1.0625rem; }
 html body .editorial-content:has(> .yac-programme-cta) > h2 { margin-top: 2.25em; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
 html body .editorial-content:has(> .yac-programme-cta) > h2:first-child { margin-top: 0; }
+
+/* ---------- Programme page patterns ---------- */
+/* Facts strip: label over value, soft fill, no outlines. */
+.yea-programme-facts {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+  margin-block: 0 clamp(28px, 4vw, 44px) !important;
+  overflow: hidden; border-radius: var(--radius-xl);
+  background: var(--line);
+}
+.yea-programme-facts > .yea-fact { margin: 0 !important; padding: 16px 18px; background: var(--color-canvas-soft); }
+.yea-programme-facts .yea-fact-label { margin: 0 0 4px !important; font-size: .75rem; font-weight: 500; color: var(--color-muted); }
+.yea-programme-facts .yea-fact-value { margin: 0 !important; font-size: .9375rem; font-weight: 600; line-height: 1.35; color: var(--color-deep); }
+.yea-programme-lead { font-size: clamp(1.125rem, 1rem + .4vw, 1.3125rem); line-height: 1.55; color: var(--color-ink); }
+.yea-programme-photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-xl); }
+.yea-programme-photo:has(img:not([src]), img[src=""]) { display: none; }
+
+/* Outcomes: mint check marks, two columns on wide screens. */
+.yea-programme-outcomes { margin-block: clamp(32px, 4vw, 48px) !important; }
+.yea-check-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 16px 0 0; padding: 0; list-style: none; }
+.yea-check-list > li { position: relative; margin: 0 !important; padding-left: 34px; line-height: 1.5; }
+.yea-check-list > li::before {
+  content: ""; position: absolute; left: 0; top: .05em; width: 22px; height: 22px; border-radius: 999px;
+  background: var(--color-mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23123a43' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+.yea-programme-faq { margin-block: clamp(32px, 4vw, 48px) !important; }
+.yea-programme-faq > .wp-block-details { margin-block: 8px 0 !important; }
+
+/* Catalogue: frameless image cards, like the blog. */
+.yea-academy-catalogue { margin-block: 0 clamp(40px, 5vw, 64px) !important; }
+.yea-academy-catalogue-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 24px; }
+.yea-academy-catalogue-head h2, .yea-academy-catalogue-head p { margin: 0 !important; }
+.yea-academy-catalogue-head p { max-width: 46ch; color: var(--color-muted); }
+.yea-programme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(16px, 2vw, 28px); }
+.yea-programme-card { position: relative; margin: 0 !important; }
+.yea-programme-card-media { position: relative; margin: 0 0 14px !important; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-xl); background: var(--color-canvas-soft); }
+.yea-programme-card:nth-child(3n + 2) .yea-programme-card-media { background: #e3f6ec; }
+.yea-programme-card:nth-child(3n) .yea-programme-card-media { background: #e7eff1; }
+.yea-programme-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.yea-programme-card-media img:is(:not([src]), [src=""]) { display: none; }
+.yea-programme-card:hover .yea-programme-card-media img { transform: scale(1.04); }
+.yea-programme-card-meta { margin: 0 0 4px !important; font-size: .8125rem; font-weight: 500; color: var(--color-brand-700); }
+.yea-programme-card h3 { margin: 0 0 6px !important; font-size: 1.25rem; }
+.yea-programme-card h3 a { color: var(--color-deep); text-decoration: none; }
+.yea-programme-card h3 a::after { content: ""; position: absolute; inset: 0; }
+.yea-programme-card p:last-child { margin: 0 !important; font-size: .9375rem; color: var(--color-muted); }
+/* On the Academy page the catalogue follows the sign-in card. */
+html body.yac-academy-page:has(.yac-auth-layout) .yea-academy-catalogue { margin-top: clamp(48px, 6vw, 80px) !important; }
+
+@media (max-width: 760px) {
+  .yea-programme-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yea-check-list { grid-template-columns: 1fr; }
+  .yea-academy-catalogue-head { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yea-programme-card-media img { transition: none; }
+  .yea-programme-card:hover .yea-programme-card-media img { transform: none; }
+}

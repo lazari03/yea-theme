@@ -1981,3 +1981,71 @@ add_filter('the_content', function($content) {
     }
     return $content.$html;
 }, 30);
+
+/**
+ * Cache public HTML before the outer YEA language buffer translates it.
+ * WP still handles authentication, redirects, query resolution and response headers.
+ */
+function yea_public_cache_allowed() {
+    if (is_user_logged_in() || !empty($_COOKIE) || !empty($_GET) || !empty($_POST)
+        || !empty($_SERVER['HTTP_AUTHORIZATION']) || !empty($_SERVER['PHP_AUTH_USER'])
+        || !empty($_SERVER['HTTP_COOKIE']) || session_status() === PHP_SESSION_ACTIVE
+        || (defined('DONOTCACHEPAGE') && DONOTCACHEPAGE) || http_response_code() !== 200) {
+        return false;
+    }
+    foreach (headers_list() as $header) {
+        if (preg_match('/^(Set-Cookie:|Location:|Cache-Control:.*(private|no-store|no-cache)|Pragma:.*no-cache|Content-Security-Policy:.*nonce-)/i', $header)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+add_filter('template_include', function ($template) {
+    if (!$template || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'
+        || is_admin() || is_preview() || is_feed() || is_embed() || is_404() || is_customize_preview()
+        || !(is_front_page() || is_singular('post')) || !yea_public_cache_allowed()) {
+        return $template;
+    }
+    $post = get_queried_object();
+    if (!($post instanceof WP_Post) || $post->post_status !== 'publish' || $post->post_password !== ''
+        || preg_match('/contact-form-7|wpforms|yea_academy_portal|woocommerce_checkout/i', $post->post_content)) {
+        return $template;
+    }
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $canonical = is_front_page() ? home_url('/') : get_permalink($post);
+    $path = wp_parse_url($canonical, PHP_URL_PATH) ?: '/';
+    if (!in_array($uri, [$path, '/en' . $path, '/sq' . $path], true)
+        || strtolower($_SERVER['HTTP_HOST'] ?? '') !== strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))) {
+        return $template;
+    }
+    $key = 'yea_html_' . md5(wp_json_encode([
+        $uri, $post->ID, $post->post_modified_gmt, get_locale(), wp_is_mobile(), is_ssl(),
+        filemtime(__FILE__), get_option('yea_public_cache_epoch', 0),
+    ]));
+    $cached = get_transient($key);
+    if (is_string($cached) && $cached !== '') {
+        header('X-YEA-Cache: HIT');
+        echo $cached; // Previously rendered public theme HTML.
+        exit;
+    }
+    header('X-YEA-Cache: MISS');
+    ob_start(static function ($html, $phase) use ($key) {
+        if (($phase & PHP_OUTPUT_HANDLER_FINAL) && !($phase & PHP_OUTPUT_HANDLER_CLEAN)
+            && strlen($html) < 900000 && stripos($html, '<!doctype html') !== false
+            && stripos($html, '</html>') !== false && yea_public_cache_allowed()
+            && !preg_match('/wp-admin-bar-my-account|wp-login\.php\?action=logout|name=["\x27](?:_wpnonce|password)|class=["\x27]wpcf7-form/i', $html)) {
+            set_transient($key, $html, 300);
+        }
+        return $html;
+    });
+    return $template;
+}, 999);
+
+function yea_refresh_public_cache() {
+    update_option('yea_public_cache_epoch', microtime(true), false);
+}
+add_action('save_post', 'yea_refresh_public_cache');
+add_action('deleted_post', 'yea_refresh_public_cache');
+add_action('wp_update_nav_menu', 'yea_refresh_public_cache');
+add_action('customize_save_after', 'yea_refresh_public_cache');

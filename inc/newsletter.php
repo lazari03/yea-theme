@@ -14,10 +14,11 @@ add_filter('render_block_core/template-part', function ($html, $block) {
             <h2 id="yea-news-heading"><?php echo $home ? 'Stay in the loop with YEA!' : 'YEA! Newsletter'; ?></h2>
             <p><?php echo $home ? 'Find out when registration opens for free courses, workshops and hackathons, and get scholarship news by email.' : 'Get new courses and events in your inbox.'; ?></p>
         </div>
-        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-            <input type="hidden" name="action" value="yea_news_signup">
-            <input hidden name="company_site" autocomplete="off" tabindex="-1">
-            <input type="email" name="email" autocomplete="email" maxlength="254" placeholder="Your email address" aria-label="Your email address" required>
+        <form id="sib-form" method="post" action="https://07be560d.sibforms.com/serve/MUIFAAQr-t5W4vSCpcRRbaWUbp620m0t0arPNG4PydC7Y8UlAYVZdGdTCcFpNED8m5BSVxXwiM6egfsUjgSaVXipkBiIyTbJidzSTyxSPeorfEVRDKvbdhOhUap5JhS1MBC66VVGt1VMCZcEJ_5o0aLL4YZqJvbETV6DQa17xeocBOGSAvPgAhXHXhWGgggKpAPX5dQHCGH6Tj0ErQ==">
+            <input type="text" name="email_address_check" value="" hidden autocomplete="off" tabindex="-1">
+            <input type="hidden" name="locale" value="en">
+            <input type="hidden" name="html_type" value="simple">
+            <input type="email" id="EMAIL" name="EMAIL" autocomplete="email" maxlength="254" placeholder="Your email address" aria-label="Your email address" required>
             <button type="submit">Subscribe &rarr;</button>
             <small>Confirm by email. Unsubscribe anytime.<?php if (get_privacy_policy_url()) : ?> <a href="<?php echo esc_url(get_privacy_policy_url()); ?>">Privacy</a><?php endif; ?></small>
             <?php
@@ -168,7 +169,7 @@ function yea_news_admin() {
     ));
     echo '<div class="wrap"><h1>YEA! Newsletter</h1>';
     if (!defined('YEA_BREVO_API_KEY') || !defined('YEA_BREVO_LIST_ID')) {
-        echo '<p>Brevo sync is off. Configure YEA_BREVO_API_KEY and YEA_BREVO_LIST_ID in wp-config.php.</p>';
+        echo '<p>New signups go directly to Brevo → YEA! Community after email confirmation. Only legacy WordPress signups appear here.</p>';
     }
     echo '<table class="widefat striped"><thead><tr><th>Email</th><th>Confirmed (UTC)</th><th>Brevo</th></tr></thead><tbody>';
     foreach (array_slice($names, 0, 25) as $name) {

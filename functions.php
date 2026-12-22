@@ -14,6 +14,13 @@ define('YEA_VERSION', '2.0.0');
 
 require_once get_template_directory() . '/inc/award-form-config.php';
 require_once get_template_directory() . '/inc/award-delivery.php';
+$yea_module_dir = get_template_directory() . '/inc/';
+foreach (['yea-cv.php', 'yea-dashboard.php'] as $yea_module) {
+    if (is_readable($yea_module_dir . $yea_module)) {
+        require_once $yea_module_dir . $yea_module;
+    }
+}
+unset($yea_module_dir, $yea_module);
 require_once get_template_directory() . '/inc/security.php';
 require_once get_template_directory() . '/inc/assets.php';
 require_once get_template_directory() . '/inc/hero.php';

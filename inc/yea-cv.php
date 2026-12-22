@@ -32,7 +32,7 @@ function yea_cv_skip_unrelated_release($value) {
 add_filter('site_transient_update_plugins', 'yea_cv_skip_unrelated_release', 999);
 add_filter('pre_set_site_transient_update_plugins', 'yea_cv_skip_unrelated_release', 999);
 
-// Only count a successful PDF creation or a browser download initiation on the builder page.
+// Count a completed CV preview or a download request on the builder page.
 // No document data, user identifiers or form values are sent.
 add_action('wp_footer', static function () {
     if (!is_page(4721) || !yea_local_cv_plugin()) return;
@@ -46,7 +46,7 @@ add_action('wp_footer', static function () {
         window.yeaCvCounting = true;
         const pending = new Set();
         function track(event) {
-            const key = 'yea.cv.' + event;
+            const key = 'yea.cv.v2.' + event;
             if (pending.has(event)) return;
             try { if (localStorage.getItem(key) === cfg.month) return; } catch (_) {}
             pending.add(event);
@@ -57,43 +57,23 @@ add_action('wp_footer', static function () {
                     try { localStorage.setItem(key, cfg.month); } catch (_) {}
                 }).catch(()=>pending.delete(event));
         }
-        let activeUntil = 0;
-        const urls = new Set();
-        root.addEventListener('click',()=>{activeUntil = Date.now()+60000;},true);
-        const make = URL.createObjectURL;
-        if (make) URL.createObjectURL = function(blob) {
-            const url = make.apply(this, arguments);
-            if (Date.now() < activeUntil && blob instanceof Blob && !(blob instanceof File) && blob.type.startsWith('application/pdf')) {
-                urls.add(url);
-                track('created');
-            }
-            return url;
-        };
-        function checkLink(link) {
-            if (!link || Date.now() > activeUntil || !link.hasAttribute('download')) return;
-            if (urls.has(link.href) || link.href.startsWith('data:application/pdf') ||
-                (link.href.startsWith('blob:') && /\.pdf$/i.test(link.download))) {
+        // The final step contains both a preview and a PDF button. Earlier steps do not.
+        function previewReady() {
+            return root.querySelector('.cvb-final iframe.cvb-preview') &&
+                root.querySelector('.cvb-actions button.cvb-primary');
+        }
+        function countPreview() {
+            if (previewReady()) track('created');
+        }
+        const observer = new MutationObserver(countPreview);
+        observer.observe(root, {childList:true,subtree:true});
+        countPreview();
+        root.addEventListener('click', e=>{
+            if (e.target.closest?.('.cvb-actions button.cvb-primary') && previewReady()) {
                 track('created');
                 track('download');
             }
-        }
-        // PDF libraries also click detached links, which never bubble to document.
-        const click = HTMLAnchorElement.prototype.click;
-        HTMLAnchorElement.prototype.click = function(){
-            const result = click.apply(this, arguments);
-            checkLink(this);
-            return result;
-        };
-        document.addEventListener('click', e=>{
-            const link = e.target.closest?.('a[download]');
-            if (link) queueMicrotask(()=>{if (!e.defaultPrevented) checkLink(link);});
         },true);
-        const dispatch = HTMLAnchorElement.prototype.dispatchEvent;
-        HTMLAnchorElement.prototype.dispatchEvent = function(event) {
-            const result = dispatch.apply(this, arguments);
-            if (result && event.type === 'click') checkLink(this);
-            return result;
-        };
     })(<?php echo wp_json_encode($cfg); ?>);
     </script>
     <?php
@@ -108,7 +88,7 @@ function yea_cv_record_event() {
     $requests = (int)get_transient($bucket);
     if ($requests >= 120) wp_send_json_error(null,429);
     set_transient($bucket, $requests+1, HOUR_IN_SECONDS);
-    $key = 'yea_cv_' . wp_date('Ym') . '_' . $event;
+    $key = 'yea_cv_v2_' . wp_date('Ym') . '_' . $event;
     add_option($key, '0', '', false);
     $ok = $wpdb->query($wpdb->prepare("UPDATE {$wpdb->options} SET option_value = CAST(option_value AS UNSIGNED)+1 WHERE option_name=%s", $key));
     if (!$ok) wp_send_json_error(null,500);

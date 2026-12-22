@@ -1,7 +1,7 @@
 /**
  * YEA theme behaviour. Kept deliberately small: the header gains a stronger glass
  * surface after scrolling, and the legacy core-navigation drawer below covers sites
- * without a primary menu. No parallax, tilt, counters or marquees.
+ * without a primary menu. Partner strip behavior is scoped to logo walls.
  */
 (function () {
     'use strict';
@@ -361,4 +361,149 @@
         header.classList.add('yea-nav-ready');
         setMenuOpen(false);
     });
+})();
+
+// Measure the artwork inside padded image files. Keep the original accessible image and link.
+(function () {
+    'use strict';
+
+    function fitMark(img, copies) {
+        const source = new URL(img.src, document.baseURI);
+        if (/^i\d\.wp\.com$/.test(source.hostname) && source.pathname.startsWith('/' + location.host + '/')) {
+            source.href = location.origin + source.pathname.slice(location.host.length + 1);
+        }
+        const probe = new Image();
+        probe.crossOrigin = 'anonymous';
+        probe.onload = function () {
+            const canvas = document.createElement('canvas');
+            const scale = 240 / Math.max(probe.width, probe.height);
+            const w = canvas.width = Math.max(1, Math.round(probe.width * scale));
+            const h = canvas.height = Math.max(1, Math.round(probe.height * scale));
+            const ctx = canvas.getContext('2d', {willReadFrequently:true});
+            if (!ctx) return;
+            ctx.drawImage(probe, 0, 0, w, h);
+            const pixels = ctx.getImageData(0, 0, w, h).data;
+            let left = w, top = h, right = -1, bottom = -1;
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const i = (y * w + x) * 4;
+                    if (pixels[i+3] < 30 || Math.min(pixels[i],pixels[i+1],pixels[i+2]) > 240) continue;
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                    top = Math.min(top, y);
+                    bottom = Math.max(bottom, y);
+                }
+            }
+            if (right < left || bottom < top) return;
+            const bw = right - left + 1, bh = bottom - top + 1;
+            // Fit within 156 x 84 and temper the visual weight of square marks.
+            const zoom = Math.min(156 / bw, 84 / bh, 78 / Math.sqrt(bw * bh));
+            const factor = zoom / Math.min(168 / w, 96 / h);
+            const dx = (w - left - right - 1) * zoom / 2;
+            const dy = (h - top - bottom - 1) * zoom / 2;
+            for (const el of [img, ...copies]) {
+                el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + factor + ')';
+            }
+        };
+        probe.src = source.href;
+    }
+
+    function init() {
+        const walls = document.querySelectorAll('.logo-wall-grid');
+        if (!walls.length) return;
+        const style = document.createElement('style');
+        style.textContent = `
+            .logo-wall-grid.yea-strip {
+                display:flex!important; flex-wrap:nowrap!important; gap:0!important;
+                overflow-x:auto; overflow-y:hidden; max-width:100%; padding:0!important; scrollbar-width:none;
+                scroll-behavior:auto!important; direction:ltr; align-items:center;
+            }
+            .yea-strip::-webkit-scrollbar {display:none}
+            .yea-strip > .logo-wall-card {
+                flex:0 0 196px!important; box-sizing:border-box; margin:0!important;
+                padding:0!important; display:grid; place-items:center; overflow:hidden;
+                height:116px; min-height:0;
+            }
+            .yea-strip .logo-wall-card :is(.partner-logo-frame,figure,a) {
+                display:grid; place-items:center; width:168px; height:96px;
+                margin:0!important; overflow:hidden;
+            }
+            .yea-strip .logo-wall-card a:focus-visible {outline-offset:-3px}
+            .logo-wall-grid.yea-strip .logo-wall-card img {
+                width:168px!important; height:96px!important; max-width:none!important;
+                max-height:none!important; object-fit:contain!important; transform-origin:center;
+            }
+            .yea-strip-control {
+                display:block; margin:8px auto 0; cursor:pointer; color:inherit;
+                background:transparent; border:1px solid currentColor; border-radius:50%;
+                width:36px; height:36px; padding:0; font-size:14px;
+            }`;
+        document.head.appendChild(style);
+        walls.forEach(function (wall) {
+            const cards = Array.from(wall.querySelectorAll(':scope > .logo-wall-card'));
+            if (cards.length < 2 || wall.classList.contains('yea-strip')) return;
+            wall.classList.add('yea-strip');
+            wall.tabIndex = 0;
+            const motion = matchMedia('(prefers-reduced-motion: reduce)');
+            const repeat = cards.map(function (card) {
+                const copy = card.cloneNode(true);
+                copy.dataset.partnerRepeat = 'true';
+                copy.setAttribute('aria-hidden', 'true');
+                copy.removeAttribute('id');
+                copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                copy.querySelectorAll('a').forEach(el => el.tabIndex = -1);
+                wall.appendChild(copy);
+                return copy;
+            });
+            cards.forEach(function (card, i) {
+                const img = card.querySelector('img');
+                if (!img) return;
+                const copy = repeat[i].querySelector('img');
+                img.loading = copy.loading = 'eager';
+                fitMark(img, [copy]);
+            });
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'yea-strip-control';
+            wall.after(button);
+            let period = repeat[0].offsetLeft - cards[0].offsetLeft;
+            new ResizeObserver(() => {
+                period = repeat[0].offsetLeft - cards[0].offsetLeft;
+            }).observe(wall);
+            let paused = motion.matches, hovered = false, touched = false, visible = true;
+            let last = 0, frame = 0, fraction = 0;
+            function step(now) {
+                const delta = last ? Math.min(64, now - last) : 0;
+                last = now;
+                fraction += delta * 0.032;
+                const distance = Math.floor(fraction);
+                fraction -= distance;
+                if (distance && period > 0) wall.scrollLeft = (wall.scrollLeft + distance) % period;
+                frame = requestAnimationFrame(step);
+            }
+            function sync() {
+                cancelAnimationFrame(frame);
+                last = 0;
+                button.textContent = paused ? '▶' : 'Ⅱ';
+                button.setAttribute('aria-label', paused ? 'Play partner logos' : 'Pause partner logos');
+                if (!paused && !hovered && !touched && visible && !wall.matches(':focus-within')) {
+                    frame = requestAnimationFrame(step);
+                }
+            }
+            button.onclick = function () { paused = !paused; sync(); };
+            wall.addEventListener('pointerenter', e => { hovered = e.pointerType === 'mouse'; sync(); });
+            wall.addEventListener('pointerleave', () => { hovered = false; sync(); });
+            wall.addEventListener('touchstart', () => { touched = true; sync(); }, {passive:true});
+            for (const event of ['touchend','touchcancel']) {
+                wall.addEventListener(event, () => { touched = false; sync(); });
+            }
+            wall.addEventListener('focusin', sync);
+            wall.addEventListener('focusout', () => queueMicrotask(sync));
+            motion.addEventListener('change', () => { paused = motion.matches; sync(); });
+            new IntersectionObserver(entries => { visible = entries[0].isIntersecting; sync(); }).observe(wall);
+            sync();
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
 })();

@@ -140,9 +140,9 @@ function yea_dash_activity() {
     }
     echo '<a href="'.esc_url(admin_url('admin.php?page=stats')).'">Open Jetpack Stats</a>';
     echo '<h3>CV Builder · '.esc_html(wp_date('F Y')).'</h3>';
-    $prefix = 'yea_cv_'.wp_date('Ym').'_';
-    yea_dash_tiles(['PDF created'=>(int)get_option($prefix.'created',0),'Download started'=>(int)get_option($prefix.'download',0)]);
-    echo '<p class="description">Estimated unique browsers this month, counted once per action since tracking began. A download start does not confirm the file was saved.</p>';
+    $prefix = 'yea_cv_v2_'.wp_date('Ym').'_';
+    yea_dash_tiles(['CV preview created'=>(int)get_option($prefix.'created',0),'PDF requested'=>(int)get_option($prefix.'download',0)]);
+    echo '<p class="description">Estimated unique browsers this month, counted once per action since tracking began. A download request does not confirm the file was saved.</p>';
 }
 function yea_dash_latest() {
     $posts = get_posts(['post_type'=>'post','post_status'=>'publish','numberposts'=>5,'orderby'=>'date','order'=>'DESC']);

@@ -40,6 +40,40 @@ function yea_page_has_contact_form() {
 function yea_enqueue_scripts() {
 	wp_enqueue_style( 'yea-app', yea_asset_url( 'assets/css/app.css' ), array(), yea_asset_version( 'assets/css/app.css' ) );
 	wp_add_inline_style( 'yea-app', yea_get_theme_css_variables() );
+	// Keep saved Gutenberg image sizes and grid settings from changing partner mark alignment.
+	wp_add_inline_style( 'yea-app', '
+		.logo-wall-grid.wp-block-group {
+			grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+			gap: 12px;
+		}
+		.logo-wall-grid .logo-wall-card, .logos .logo-box {
+			grid-template-columns: minmax(0, 1fr);
+			min-width: 0;
+			padding: 8px;
+		}
+		.logo-wall-card .partner-logo-frame,
+		.logo-wall-card .partner-logo-frame figure {
+			grid-template-columns: minmax(0, 1fr);
+			min-width: 0;
+		}
+		.partner-logo-frame figure a { display: block; width: 100%; }
+		.logo-wall-grid .logo-wall-card img, .logos .logo-box img {
+			display: block;
+			width: 100% !important;
+			max-width: 180px;
+			height: clamp(96px, 11vw, 124px) !important;
+			max-height: none;
+			margin: auto;
+			object-fit: contain !important;
+			object-position: center;
+		}
+		@media (max-width: 900px) {
+			.logo-wall-grid.wp-block-group { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+		}
+		@media (max-width: 480px) {
+			.logo-wall-grid.wp-block-group { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+		}
+	' );
 
 	if ( is_page_template( array( 'page-project-directory', 'page-project-directory.html' ) ) ) {
 		wp_enqueue_script( 'yea-project-directory', yea_asset_url( 'js/project-directory.js' ), array(), yea_asset_version( 'js/project-directory.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );

@@ -122,3 +122,9 @@ Use **Settings → YEA Award Portal → Open project delivery** to open or close
 Delivery accepts at most two PDF/PPT/PPTX files, 20 MB each, checked on the server. Files are uploaded to Notion's native file service and attached to the existing record in a dated delivery section. Earlier deliveries remain in the record. A server lock and receipt check protect retries within the same session. Closing the switch also blocks already unlocked sessions. No account or password is created.
 
 Local backend checks: `php tests/award-delivery.php`. The administrator-only workflow diagnostic creates a marked temporary Notion registration, verifies code lookup and native PDF/PowerPoint attachments, and archives the test record. It sends no form or confirmation emails.
+
+## Search
+
+The header icon opens a full-screen search (`js/search.js`, `src/css/search.css`). It filters an index from `GET /wp-json/yea/v1/search-index?lang=sq|en|de`, built by `inc/search.php` from published pages and posts in that language, plus the documents and guides in the YEA! Wiki (`search.json` in `YEA-Codecademy/dev.yea.al`). Authors, attachments and other post types are not included. The `/?s=` page uses the same index.
+
+The index refreshes when a page, post, menu or translation changes, and checks the wiki every 6 hours. Use the `yea_search_keywords` filter to add search words to a page and `yea_search_excluded_slugs` to hide one.

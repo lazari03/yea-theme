@@ -1,0 +1,125 @@
+/* Header search icon and the full-screen search (js/search.js). */
+.yea-search-open {
+  display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; margin-left: 4px;
+  border-radius: 999px; color: var(--color-ink-soft); transition: var(--transition);
+}
+.yea-search-open:hover { background: var(--color-canvas-soft); color: var(--color-ink); }
+.yea-search-open svg { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.yea-search-open:hover svg { transform: scale(1.1) rotate(-8deg); }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .yea-search-open { color: #fff; }
+:is(body:has(.hero, .editorial-hero, .title-hero, .directory-header):not(:has(.yac-academy-shell)), body:has(.yac-auth-layout)) .site-header:not(.scrolled) .yea-search-open:hover { background: rgb(255 255 255 / 0.1); }
+@media (max-width: 1024px) {
+  .yea-search-open { width: 44px; height: 44px; margin: 0; }
+}
+
+html.yea-search-active { overflow: hidden; }
+html.yea-search-active body { padding-right: var(--yea-search-gap, 0); }
+.yea-search-active .yea-search-open { visibility: hidden; }
+
+.yea-search {
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  color: var(--color-ink); background: rgb(255 255 255 / 0.94);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+}
+.yea-search::backdrop { background: transparent; }
+.yea-search-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.yea-search button { font: inherit; color: inherit; cursor: pointer; }
+.yea-search :is(ul, p) { margin: 0; padding: 0; list-style: none; max-width: none; }
+.yea-search :is(a, button):focus-visible { outline: 2px solid var(--color-brand-600, #2f7c8b); outline-offset: 2px; box-shadow: none; }
+
+/* Sits exactly where the header icon was, so the magnifier appears to turn into a cross. */
+.yea-search-close {
+  position: fixed; z-index: 2; left: var(--x); top: var(--y); width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 12px;
+  display: grid; place-items: center; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(18 58 67 / 0.08), 0 8px 24px -10px rgb(18 58 67 / 0.3);
+}
+.yea-search-close:hover { background: var(--color-brand-50); }
+.yea-search-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.yea-search-close circle { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+
+.yea-search-inner { width: min(100% - 2 * var(--gutter), 880px); margin-inline: auto; padding: clamp(104px, 24vh, 240px) 0 64px; transition: padding-top .5s var(--ease); }
+.yea-search.has-query .yea-search-inner { padding-top: clamp(84px, 11vh, 112px); }
+
+.yea-search-field { position: relative; display: flex; align-items: center; gap: 16px; margin: 0; padding-left: 20px; }
+.yea-search-field::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--color-brand-500); }
+.yea-search .yea-search-field input {
+  flex: 1; min-width: 0; width: 100%; height: auto; min-height: 0; margin: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: 0;
+  font-family: var(--font-display, inherit); font-weight: 500; font-size: clamp(1.75rem, 5.4vw, 3.5rem); line-height: 1.2; letter-spacing: -.025em; color: var(--color-ink);
+  caret-color: var(--color-brand-500); transition: font-size .5s var(--ease);
+}
+.yea-search.has-query .yea-search-field input { font-size: clamp(1.625rem, 4.2vw, 2.5rem); }
+.yea-search .yea-search-field input::placeholder { color: var(--color-muted); opacity: 1; }
+.yea-search-clear { flex: none; min-height: 40px; padding: 0 4px; border: 0; background: none; font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
+.yea-search [hidden] { display: none !important; }
+
+.yea-search .yea-search-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.yea-search-chips button { min-height: 38px; padding: 0 16px; border: 1px solid var(--color-muted); border-radius: 999px; background: rgb(255 255 255 / 0.6); font-size: .875rem; transition: var(--transition); }
+.yea-search-chips button:hover { background: var(--color-deep); border-color: var(--color-deep); color: #fff; }
+
+.yea-search-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 24px; }
+.yea-search-status { font-size: .9375rem; color: var(--color-muted); overflow-wrap: anywhere; }
+.yea-search-status a { color: var(--color-brand-700); text-decoration: underline; }
+.yea-search-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.yea-search-tabs:empty { display: none; }
+.yea-search-tabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font-size: .875rem; font-weight: 500; }
+.yea-search-tabs span { font-size: .75rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.yea-search-tabs button:hover { background: var(--color-brand-50); }
+.yea-search-tabs button[aria-pressed="true"] { background: var(--color-deep); color: #fff; }
+.yea-search-tabs button[aria-pressed="true"] span { color: inherit; }
+
+.yea-search .yea-search-list { margin-top: 12px; }
+.yea-search-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 14px 12px; margin-inline: -12px; border-radius: var(--radius-md); }
+.yea-search-row + .yea-search-row::before { content: ""; position: absolute; top: 0; left: 68px; right: 12px; height: 1px; background: var(--line); }
+.yea-search-row:is(:hover, :has(.yea-search-link:focus-visible)) { background: var(--color-brand-50); }
+.yea-search-icon { display: grid; place-items: center; width: 40px; height: 40px; align-self: start; border-radius: var(--radius-sm); background: var(--color-brand-50); color: var(--color-brand-700); }
+.yea-search-row:hover .yea-search-icon { background: #fff; }
+.yea-search-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.yea-search-link { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: var(--color-ink); text-decoration: none; overflow-wrap: anywhere; }
+.yea-search-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.yea-search .yea-search-link:focus-visible { outline: 0; }
+.yea-search-link:focus-visible::after { outline: 2px solid var(--color-brand-600, #2f7c8b); outline-offset: -2px; border-radius: var(--radius-md); }
+.yea-search .yea-search-summary { margin-top: 2px; font-size: .9375rem; line-height: 1.5; color: var(--color-ink-soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.yea-search .yea-search-meta { margin-top: 3px; font-size: .8125rem; color: var(--color-muted); }
+.yea-search mark { background: none; color: var(--color-brand-700); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--color-brand-400); }
+.yea-search-get { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--color-deep); color: #fff; font-size: .875rem; font-weight: 500; text-decoration: none; }
+.yea-search-get:hover { background: var(--color-brand-700); color: #fff; }
+.yea-search-more { display: block; min-height: 44px; margin: 20px auto 0; padding: 0 22px; border: 1px solid var(--color-muted); border-radius: 999px; background: #fff; font-size: .9375rem; font-weight: 500; }
+.yea-search-more:hover { background: var(--color-brand-50); }
+.yea-search .yea-search-help { margin-top: 8px; }
+.yea-search-help + .yea-search-chips { margin-top: 16px; }
+
+@media (max-width: 560px) {
+  .yea-search-inner { padding-top: 116px; }
+  .yea-search.has-query .yea-search-inner { padding-top: 88px; }
+  .yea-search-field { padding-left: 14px; gap: 8px; }
+  .yea-search-row { grid-template-columns: 36px minmax(0, 1fr); gap: 8px 12px; padding-block: 12px; }
+  .yea-search-row + .yea-search-row::before { left: 60px; }
+  .yea-search-icon { width: 36px; height: 36px; }
+  .yea-search-get { grid-column: 2; justify-self: start; }
+  .yea-search-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 3px var(--gutter); scrollbar-width: none; }
+  .yea-search-tabs button { flex: none; min-height: 40px; }
+  .yea-search-bar { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes yea-search-reveal { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+  @keyframes yea-search-up { from { opacity: 0; transform: translateY(20px); } }
+  @keyframes yea-search-grow { from { transform: scaleY(0); } }
+  @keyframes yea-search-lens { from { stroke-dashoffset: 0; opacity: 1; } 99% { opacity: 1; } to { stroke-dashoffset: 1; opacity: 0; } }
+  @keyframes yea-search-handle { from { transform: translate(6px, 6px) scale(.42); } }
+  @keyframes yea-search-stroke { from { transform: scale(0); } }
+
+  .yea-search[open] { animation: yea-search-reveal .65s cubic-bezier(.5, 0, .2, 1) backwards; }
+  .yea-search.is-closing { animation: yea-search-reveal .32s cubic-bezier(.5, 0, .7, .6) reverse forwards; }
+  .yea-search[open] .yea-search-field { animation: yea-search-up .6s var(--ease) .16s backwards; }
+  .yea-search-field::before { transform-origin: top; animation: yea-search-grow .5s var(--ease) .34s backwards; }
+  .yea-search[open] > .yea-search-inner > .yea-search-chips button { animation: yea-search-up .5s var(--ease) calc(.26s + var(--i) * 35ms) backwards; }
+  .yea-search-close path { transform-box: view-box; transform-origin: 12px 12px; }
+  .yea-search[open] .yea-search-close circle { animation: yea-search-lens .35s ease-in .05s backwards; }
+  .yea-search[open] .yea-search-close .a { animation: yea-search-handle .4s var(--ease) .12s backwards; }
+  .yea-search[open] .yea-search-close .b { animation: yea-search-stroke .35s var(--ease) .32s backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yea-search *, .yea-search-open svg { transition: none !important; }
+}

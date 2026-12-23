@@ -23,6 +23,7 @@ foreach (['yea-cv.php', 'yea-dashboard.php'] as $yea_module) {
 unset($yea_module_dir, $yea_module);
 require_once get_template_directory() . '/inc/security.php';
 require_once get_template_directory() . '/inc/assets.php';
+require_once get_template_directory() . '/inc/search.php';
 require_once get_template_directory() . '/inc/hero.php';
 require_once get_template_directory() . '/inc/academy-schema.php';
 require_once get_template_directory() . '/inc/academy-catalogue.php';
@@ -1733,6 +1734,7 @@ function yea_render_sector_navigation($content, $block) {
             </li>
         <?php endforeach; ?>
         </ul>
+        <?php echo yea_search_button(); ?>
     </nav>
     <?php
     return ob_get_clean();
